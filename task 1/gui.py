@@ -164,13 +164,10 @@ class ClassifierGUI:
 
             # Display results
             self.result_text.delete('1.0', tk.END)
-            self.result_text.insert(tk.END, f'=== Algorithm: {algo} ===\n')
-            self.result_text.insert(tk.END, f'Features: {f1}, {f2} | Classes: {c1} (1) vs {c2} (-1)\n\n')
-            self.result_text.insert(tk.END, f'Confusion Matrix:\n')
-            self.result_text.insert(tk.END, f'                 Pred {c1}   Pred {c2}\n')
-            self.result_text.insert(tk.END, f'Actual {c1:9s}    {cm[0, 0]:<10d} {cm[0, 1]:<10d}\n')
-            self.result_text.insert(tk.END, f'Actual {c2:9s}    {cm[1, 0]:<10d} {cm[1, 1]:<10d}\n\n')
-            self.result_text.insert(tk.END, f'Overall Accuracy: {accuracy:.2f}%\n')
+            self.result_text.insert(tk.END, f'=== Algorithm: {algo} ===\n\n')
+            self.result_text.insert(tk.END, f'Features:\n{f1}, {f2} | Classes: {c1} vs {c2}\n\n')
+            self.result_text.insert(tk.END, f'Confusion Matrix:\n{str(cm)}\n')
+            self.result_text.insert(tk.END, f'Accuracy: {accuracy:.2f}%\n')
 
             
             plot_boundary(X_test, y_test, model.weights, model.bias, selected_features, c1, c2, f'{algo} Decision Boundary')
