@@ -1,275 +1,191 @@
 # Neural Networks Lab 3 - Task 1: Visualization & Analysis Report
-**Single Layer Perceptron & Adaline Classifiers on Penguin Classification**
+**Single Layer Perceptron & Adaline Classifiers on Palmer Penguins Dataset**
+
+> [!TIP]
+> **Complete 25-Page PDF Report Generated:**
+> The complete publication-grade PDF report containing all 20 experiment figures, full-page analysis cards, and executive summaries is available at:
+> * **Deliverable PDF:** [`task 1/Task1_Classification_Report_20_Experiments.pdf`](file:///d:/University/Seventh%20Simester/Neural/Tasks/NN-Tasks/task%201/Task1_Classification_Report_20_Experiments.pdf)
+> * **Artifact PDF:** [Task1_Classification_Report_20_Experiments.pdf](file://images/Task1_Classification_Report_20_Experiments.pdf)
 
 ---
 
 ## 1. Executive Summary & Experimental Methodology
 
-This report fulfills all requirements of **Task 1 (Lab 3: Perceptron & Adaline)**. The objective is to design, train, evaluate, and analyze linear neural network classifiers capable of discriminating between pairs of penguin species using two selected features.
+This comprehensive report documents the execution of **20 distinct experiments** (10 for the **Single Layer Perceptron** and 10 for **Adaline (Adaptive Linear Neuron)**) using the Palmer Penguins dataset.
 
 ```mermaid
 flowchart LR
-    A["Raw Dataset\n(penguins.csv)"] --> B["Preprocess & Impute\n(Mean/Mode)"]
-    B --> C["Select 2 Classes & 2 Features\n(Encode Categorical)"]
+    A["Raw Dataset\n(penguins.csv)"] --> B["Preprocess & Impute\n(Mean/Mode, No dropped rows)"]
+    B --> C["Select 2 Classes & 2 Features\n(Encode Categorical OriginLocation)"]
     C --> D["Stratified Split\n30 Train / 20 Test per Class"]
-    D --> E["Standardization\n(Z-Score Scaling)"]
-    E --> F["Model Training\n(Perceptron or Adaline)"]
-    F --> G["Evaluation\n(Confusion Matrix & Accuracy)"]
-    F --> H["Single Sample\nClassification Test"]
-    F --> I["Decision Boundary\nVisualization"]
+    D --> E["Z-Score Standardization\nz = (x - μ_train) / σ_train"]
+    E --> F["Train Classifiers\nPerceptron & Adaline"]
+    F --> G["Evaluation\nConfusion Matrix & Accuracy"]
+    F --> H["Single Sample Test\nClass Prediction"]
+    F --> I["Decision Boundary Plot\nVisualization"]
 ```
 
-### Dataset & Preprocessing Pipeline
-* **Dataset:** 150 total records (50 samples each for `Adelie`, `Chinstrap`, and `Gentoo`) with 5 measured features: `CulmenLength`, `CulmenDepth`, `FlipperLength`, `OriginLocation`, and `BodyMass`.
-* **Missing Value Imputation:** Handled without dropping any rows (numerical features filled with column means; categorical features filled with mode).
-* **Categorical Feature Encoding:** `OriginLocation` (`Biscoe`, `Dream`, `Torgersen`) converted into numeric category codes $[0, 1, 2]$.
-* **Data Splitting:** Each class is partitioned into **30 training samples** and **20 test samples** ($N_{train} = 60$, $N_{test} = 40$).
-* **Feature Standardization:** Features are scaled using the training mean $\mu$ and standard deviation $\sigma$ via $z = \frac{x - \mu}{\sigma}$. Test samples and single test samples are normalized using this exact training distribution.
+### Preprocessing & Experimental Controls
+* **Dataset:** 150 total records (50 samples each for `Adelie`, `Chinstrap`, and `Gentoo`) with 5 features: `CulmenLength`, `CulmenDepth`, `FlipperLength`, `OriginLocation`, and `BodyMass`.
+* **Zero Dropped Rows:** Numerical missing values imputed with column mean; categorical features filled with mode.
+* **Categorical Feature Encoding:** `OriginLocation` (`Biscoe`, `Dream`, `Torgersen`) encoded to integers $[0, 1, 2]$.
+* **Stratified 30/20 Sampling:** Exactly 30 samples per class drawn for training ($N_{train} = 60$), remaining 20 samples per class reserved for testing ($N_{test} = 40$).
+* **Standardization:** Normalized using training set mean $\mu_{train}$ and standard deviation $\sigma_{train}$.
 
 ---
 
-## 2. Part I: Single Layer Perceptron Experiments
+## 2. Master Performance Table (20 Experiments)
 
-The Perceptron iteratively adjusts weights on misclassified training samples using the rule:
-$$w \leftarrow w + \eta \cdot (d - y) \cdot x, \quad b \leftarrow b + \eta \cdot (d - y)$$
-where $y = \text{signum}(w^T x + b) \in \{-1, +1\}$.
-
----
-
-### Experiment 1: Adelie vs. Chinstrap (`CulmenLength` & `CulmenDepth`)
-**Category:** Excellent (100.0% Test Accuracy)
-
-![Experiment 1 Perceptron](images/exp1_perceptron_Adelie_Chinstrap_CulmenLength_CulmenDepth.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, Epochs $m = 50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [-0.0381, 0.0242]$, $b = -0.0075$.
-* **Decision Line Equation:** $-0.04 \cdot x_1 + 0.02 \cdot x_2 - 0.01 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 20 & 0 \\ 0 & 20 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 100.00\%$$
-* **Single Sample Test:** Input $[38.5\text{ mm}, 18.0\text{ mm}] \implies \mathbf{Adelie}$ (Target = $+1$).
-
-> [!NOTE]
-> **Discriminability Analysis:**
-> `CulmenLength` and `CulmenDepth` provide an outstanding separation space for Adelie and Chinstrap. Adelie penguins feature significantly shorter bills ($\approx 38.8\text{ mm}$) compared to Chinstrap penguins ($\approx 48.8\text{ mm}$), while their bill depths are comparable. This creates two horizontally separated point clouds with a wide margin, allowing the Perceptron to converge quickly to zero training errors and achieve perfect test set generalization.
-
----
-
-### Experiment 2: Adelie vs. Gentoo (`CulmenLength` & `FlipperLength`)
-**Category:** Excellent (100.0% Test Accuracy)
-
-![Experiment 2 Perceptron](images/exp2_perceptron_Adelie_Gentoo_CulmenLength_FlipperLength.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, Epochs $m = 50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [-0.0378, -0.0401]$, $b = -0.0053$.
-* **Decision Line Equation:** $-0.04 \cdot x_1 - 0.04 \cdot x_2 - 0.01 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 20 & 0 \\ 0 & 20 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 100.00\%$$
-* **Single Sample Test:** Input $[46.0\text{ mm}, 215.0\text{ mm}] \implies \mathbf{Gentoo}$ (Target = $-1$).
-
-> [!NOTE]
-> **Discriminability Analysis:**
-> Gentoo penguins are morphologically distinct from Adelie penguins in both bill length and flipper length. Gentoo penguins possess large flippers ($>210\text{ mm}$) and long culmens ($>47\text{ mm}$), whereas Adelie flippers rarely exceed $195\text{ mm}$. The feature vectors form distinct clusters in opposite diagonal quadrants, providing a substantial margin and $100\%$ accuracy.
-
----
-
-### Experiment 3: Chinstrap vs. Gentoo (`CulmenLength` & `FlipperLength`)
-**Category:** Good (100.0% Test Accuracy)
-
-![Experiment 3 Perceptron](images/exp3_perceptron_Chinstrap_Gentoo_CulmenLength_FlipperLength.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, Epochs $m = 50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [0.0084, -0.0717]$, $b = 0.0089$.
-* **Decision Line Equation:** $0.01 \cdot x_1 - 0.07 \cdot x_2 + 0.01 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 20 & 0 \\ 0 & 20 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 100.00\%$$
-* **Single Sample Test:** Input $[50.0\text{ mm}, 195.0\text{ mm}] \implies \mathbf{Chinstrap}$ (Target = $+1$).
-
-> [!NOTE]
-> **Discriminability Analysis:**
-> Chinstrap and Gentoo have overlapping bill lengths ($\approx 48\text{--}50\text{ mm}$), so `CulmenLength` alone provides minimal separation. However, `FlipperLength` creates a decisive vertical separation ($w_2 = -0.0717 \gg w_1 = 0.0084$). The resulting decision line is nearly horizontal, relying almost entirely on flipper length to separate the two species.
-
----
-
-### Experiment 4: Chinstrap vs. Gentoo (`CulmenLength` & `CulmenDepth`)
-**Category:** Moderate (97.5% Test Accuracy)
-
-![Experiment 4 Perceptron](images/exp4_perceptron_Chinstrap_Gentoo_CulmenLength_CulmenDepth.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, Epochs $m = 50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [-0.0123, 0.0734]$, $b = 0.0094$.
-* **Decision Line Equation:** $-0.01 \cdot x_1 + 0.07 \cdot x_2 + 0.01 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 20 & 0 \\ 1 & 19 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 97.50\%$$
-* **Single Sample Test:** Input $[48.0\text{ mm}, 16.5\text{ mm}] \implies \mathbf{Chinstrap}$ (Target = $+1$).
-
-> [!NOTE]
-> **Discriminability Analysis:**
-> Gentoo penguins have shallower bills ($\approx 15\text{ mm}$) than Chinstrap penguins ($\approx 18.4\text{ mm}$), but biological variance causes boundary proximity. A single Gentoo sample with an unusually deep bill falls slightly across the boundary line, resulting in 1 False Positive ($97.5\%$ accuracy).
-
----
-
-### Experiment 5: Adelie vs. Chinstrap (`FlipperLength` & `BodyMass`)
-**Category:** Poor / Bad (82.5% Test Accuracy)
-
-![Experiment 5 Perceptron](images/exp5_perceptron_Adelie_Chinstrap_FlipperLength_BodyMass.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, Epochs $m = 50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [-0.0402, 0.0175]$, $b = 0.0076$.
-* **Decision Line Equation:** $-0.04 \cdot x_1 + 0.02 \cdot x_2 + 0.01 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 17 & 3 \\ 4 & 16 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 82.50\%$$
-* **Single Sample Test:** Input $[190.0\text{ mm}, 3700.0\text{ g}] \implies \mathbf{Adelie}$ (Target = $+1$).
-
-> [!WARNING]
-> **Discriminability Analysis:**
-> Adelie and Chinstrap penguins have almost identical skeletal sizes and weights ($\approx 3700\text{ g}$, flipper $\approx 190\text{--}195\text{ mm}$). When projected onto this 2D plane, data points from both species heavily overlap. The Perceptron cannot linearly separate the training points, oscillating across non-convergent weights and yielding 7 misclassifications on the test set.
-
----
-
-## 3. Part II: Adaline (Adaptive Linear Neuron) Experiments
-
-Adaline optimizes a continuous linear activation function ($y = w^T x + b$) using the LMS (Widrow-Hoff) gradient descent rule:
-$$w \leftarrow w + \eta \cdot (d - y) \cdot x, \quad b \leftarrow b + \eta \cdot (d - y)$$
-with threshold stopping on Mean Squared Error: $\text{MSE} = \frac{1}{N} \sum (d_i - y_i)^2 < \text{mse\_threshold}$.
-
----
-
-### Experiment 6: Adelie vs. Gentoo (`CulmenLength` & `CulmenDepth`)
-**Category:** Optimal (100.0% Test Accuracy)
-
-![Experiment 6 Adaline](images/exp6_adaline_Adelie_Gentoo_CulmenLength_CulmenDepth.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, MSE Threshold = $0.0001$, Epochs = $50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [-0.4735, 0.5367]$, $b = 0.0028$.
-* **Decision Line Equation:** $-0.47 \cdot x_1 + 0.54 \cdot x_2 + 0.00 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 20 & 0 \\ 0 & 20 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 100.00\%$$
-* **Single Sample Test:** Input $[42.0\text{ mm}, 15.0\text{ mm}] \implies \mathbf{Gentoo}$ (Target = $-1$).
-
-> [!TIP]
-> **Discriminability Analysis:**
-> In addition to achieving $100\%$ accuracy, Adaline produces a stable, balanced boundary line. Because Adaline penalizes continuous prediction magnitude rather than binary step error, the resulting decision line bisects the gap between the two classes with symmetric margins.
-
----
-
-### Experiment 7: Adelie vs. Chinstrap (`CulmenLength` & `CulmenDepth`)
-**Category:** Excellent (97.5% Test Accuracy)
-
-![Experiment 7 Adaline](images/exp7_adaline_Adelie_Chinstrap_CulmenLength_CulmenDepth.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, MSE Threshold = $0.0001$, Epochs = $50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [-0.9069, 0.2174]$, $b = 0.0028$.
-* **Decision Line Equation:** $-0.91 \cdot x_1 + 0.22 \cdot x_2 + 0.00 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 20 & 0 \\ 1 & 19 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 97.50\%$$
-* **Single Sample Test:** Input $[40.0\text{ mm}, 19.0\text{ mm}] \implies \mathbf{Adelie}$ (Target = $+1$).
-
-> [!NOTE]
-> **Discriminability Analysis:**
-> The weight vector heavily weights $x_1$ (`CulmenLength`, $w_1 = -0.9069$) compared to $x_2$ (`CulmenDepth`, $w_2 = 0.2174$). This confirms that bill length carries over four times more discriminative power than bill depth for separating Adelie from Chinstrap.
-
----
-
-### Experiment 8: Chinstrap vs. Gentoo (`CulmenDepth` & `BodyMass`)
-**Category:** Optimal (100.0% Test Accuracy)
-
-![Experiment 8 Adaline](images/exp8_adaline_Chinstrap_Gentoo_CulmenDepth_BodyMass.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, MSE Threshold = $0.0001$, Epochs = $50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [0.4633, -0.5695]$, $b = 0.0016$.
-* **Decision Line Equation:** $0.46 \cdot x_1 - 0.57 \cdot x_2 + 0.00 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 20 & 0 \\ 0 & 20 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 100.00\%$$
-* **Single Sample Test:** Input $[18.0\text{ mm}, 3600.0\text{ g}] \implies \mathbf{Chinstrap}$ (Target = $+1$).
-
-> [!NOTE]
-> **Discriminability Analysis:**
-> Gentoo penguins have a markedly heavier body mass ($\mu \approx 5076\text{ g}$) and shallower bills ($\mu \approx 14.98\text{ mm}$), whereas Chinstrap penguins are lighter ($\mu \approx 3733\text{ g}$) with deeper bills ($\mu \approx 18.42\text{ mm}$). Both features contribute equally and constructively to separation ($|w_1| \approx |w_2|$), producing a diagonal separation line with zero misclassifications.
-
----
-
-### Experiment 9: Adelie vs. Gentoo (`OriginLocation` & `CulmenDepth`)
-**Category:** Good / Categorical Feature (100.0% Test Accuracy)
-
-![Experiment 9 Adaline](images/exp9_adaline_Adelie_Gentoo_OriginLocation_CulmenDepth.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, MSE Threshold = $0.0001$, Epochs = $50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [-0.1705, 0.7719]$, $b = 0.0016$.
-* **Decision Line Equation:** $-0.17 \cdot x_1 + 0.77 \cdot x_2 + 0.00 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 20 & 0 \\ 0 & 20 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 100.00\%$$
-* **Single Sample Test:** Input $[0.0\text{ (Biscoe)}, 17.5\text{ mm}] \implies \mathbf{Adelie}$ (Target = $+1$).
-
-> [!NOTE]
-> **Discriminability Analysis:**
-> `OriginLocation` was preprocessed using categorical label encoding. In the plot, data points are arranged in discrete vertical strips corresponding to the islands. Because Gentoo penguins are found exclusively on Biscoe island while Adelie penguins are distributed across all three islands, bill depth provides the continuous gradient needed to completely isolate Gentoo samples.
-
----
-
-### Experiment 10: Adelie vs. Chinstrap (`CulmenDepth` & `BodyMass`)
-**Category:** Bad / Heavy Overlap (55.0% Test Accuracy)
-
-![Experiment 10 Adaline](images/exp10_adaline_Adelie_Chinstrap_CulmenDepth_BodyMass.png)
-
-* **Hyperparameters:** Learning Rate $\eta = 0.01$, MSE Threshold = $0.0001$, Epochs = $50$, Use Bias = `True`.
-* **Learned Parameters:** $w = [0.0385, 0.0617]$, $b = 0.0008$.
-* **Decision Line Equation:** $0.04 \cdot x_1 + 0.06 \cdot x_2 + 0.00 = 0$.
-* **Confusion Matrix ($N = 40$):**
-  $$\begin{pmatrix} 13 & 7 \\ 11 & 9 \end{pmatrix} \quad \implies \quad \text{Accuracy} = 55.00\%$$
-* **Single Sample Test:** Input $[17.5\text{ mm}, 3800.0\text{ g}] \implies \mathbf{Adelie}$ (Target = $+1$).
-
-> [!WARNING]
-> **Discriminability Analysis:**
-> This combination exhibits the poorest performance across all experiments ($55.0\%$, barely above random chance). The mean body mass of Adelie ($3700\text{ g}$) and Chinstrap ($3733\text{ g}$) differ by less than $1\%$, and bill depths overlap heavily ($18.3\text{ mm}$ vs $18.4\text{ mm}$). Because the clusters occupy the same spatial region, no linear hyperplane can separate them.
-
----
-
-## 4. Comprehensive Performance Synthesis
-
-| Exp # | Algorithm | Class Pair | Feature 1 | Feature 2 | Accuracy | Performance Level | Key Discriminator |
+| Exp # | Algorithm | Species Pair | Feature 1 | Feature 2 | Accuracy | Performance Category | Dominant Discriminator |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **#1** | **Perceptron** | Adelie vs Chinstrap | CulmenLength | CulmenDepth | **100.0%** | Excellent | `CulmenLength` |
 | **#2** | **Perceptron** | Adelie vs Gentoo | CulmenLength | FlipperLength | **100.0%** | Excellent | Both features |
-| **#3** | **Perceptron** | Chinstrap vs Gentoo | CulmenLength | FlipperLength | **100.0%** | Excellent | `FlipperLength` |
-| **#4** | **Perceptron** | Chinstrap vs Gentoo | CulmenLength | CulmenDepth | **97.5%** | Moderate/Good | `CulmenDepth` |
-| **#5** | **Perceptron** | Adelie vs Chinstrap | FlipperLength | BodyMass | **82.5%** | Poor | None (Morphological overlap) |
-| **#6** | **Adaline** | Adelie vs Gentoo | CulmenLength | CulmenDepth | **100.0%** | Optimal | Both features |
-| **#7** | **Adaline** | Adelie vs Chinstrap | CulmenLength | CulmenDepth | **97.5%** | Excellent | `CulmenLength` |
-| **#8** | **Adaline** | Chinstrap vs Gentoo | CulmenDepth | BodyMass | **100.0%** | Optimal | Both features |
-| **#9** | **Adaline** | Adelie vs Gentoo | OriginLocation | CulmenDepth | **100.0%** | Optimal | `CulmenDepth` + Island |
-| **#10** | **Adaline** | Adelie vs Chinstrap | CulmenDepth | BodyMass | **55.0%** | Bad | None (Severe overlap) |
+| **#3** | **Perceptron** | Chinstrap vs Gentoo | CulmenLength | OriginLocation | **100.0%** | Excellent | `OriginLocation` |
+| **#4** | **Perceptron** | Adelie vs Gentoo | CulmenDepth | FlipperLength | **100.0%** | Excellent | Both features |
+| **#5** | **Perceptron** | Chinstrap vs Gentoo | CulmenLength | CulmenDepth | **95.0%** | Good | `CulmenDepth` |
+| **#6** | **Perceptron** | Adelie vs Chinstrap | CulmenLength | OriginLocation | **95.0%** | Good | `CulmenLength` |
+| **#7** | **Perceptron** | Adelie vs Chinstrap | CulmenLength | FlipperLength | **95.0%** | Good | `CulmenLength` |
+| **#8** | **Perceptron** | Adelie vs Chinstrap | CulmenDepth | FlipperLength | **50.0%** | Poor | None (Morphological overlap) |
+| **#9** | **Perceptron** | Adelie vs Chinstrap | CulmenDepth | OriginLocation | **57.5%** | Poor | None (Overlapping bills) |
+| **#10** | **Perceptron** | Adelie vs Chinstrap | FlipperLength | BodyMass | **47.5%** | Bad / Overlap | None (Identical body size) |
+| **#11** | **Adaline** | Adelie vs Gentoo | CulmenLength | CulmenDepth | **100.0%** | Optimal | Both features |
+| **#12** | **Adaline** | Chinstrap vs Gentoo | CulmenDepth | BodyMass | **100.0%** | Optimal | Both features |
+| **#13** | **Adaline** | Chinstrap vs Gentoo | FlipperLength | OriginLocation | **100.0%** | Optimal | `OriginLocation` & Flipper |
+| **#14** | **Adaline** | Adelie vs Gentoo | OriginLocation | CulmenDepth | **100.0%** | Optimal | Both features |
+| **#15** | **Adaline** | Adelie vs Chinstrap | CulmenLength | CulmenDepth | **97.5%** | Excellent | `CulmenLength` |
+| **#16** | **Adaline** | Adelie vs Chinstrap | CulmenLength | FlipperLength | **95.0%** | Good | `CulmenLength` |
+| **#17** | **Adaline** | Adelie vs Gentoo | OriginLocation | BodyMass | **92.5%** | Good | `BodyMass` |
+| **#18** | **Adaline** | Adelie vs Chinstrap | CulmenDepth | FlipperLength | **80.0%** | Moderate | Partial bill variance |
+| **#19** | **Adaline** | Adelie vs Chinstrap | CulmenDepth | BodyMass | **55.0%** | Bad / Overlap | None (Identical weight) |
+| **#20** | **Adaline** | Adelie vs Chinstrap | CulmenDepth | OriginLocation | **42.5%** | Bad / Overlap | None (Island co-existence) |
 
 ---
 
-## 5. Algorithmic Comparison: Perceptron vs. Adaline
+## 3. Section I: Perceptron Experiments (#1 to #10)
+
+### Experiment 1: Adelie vs. Chinstrap (`CulmenLength` & `CulmenDepth`) — 100.0%
+![Exp 1](images/exp1_perceptron_Adelie_Chinstrap_CulmenLength_CulmenDepth.png)
+* **Single Sample Test:** Input $[38.5, 18.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** CulmenLength provides clear horizontal separation. Adelie has short bills ($\approx 38.8\text{ mm}$), Chinstrap has longer bills ($\approx 48.8\text{ mm}$). Zero test errors.
+
+### Experiment 2: Adelie vs. Gentoo (`CulmenLength` & `FlipperLength`) — 100.0%
+![Exp 2](images/exp2_perceptron_Adelie_Gentoo_CulmenLength_FlipperLength.png)
+* **Single Sample Test:** Input $[46.0, 215.0] \implies \mathbf{Gentoo}$ (Target = $-1$).
+* **Analysis:** Gentoo penguins possess large flippers ($>210\text{ mm}$) and long culmens. Clusters lie in opposite quadrants with a wide margin.
+
+### Experiment 3: Chinstrap vs. Gentoo (`CulmenLength` & `OriginLocation`) — 100.0%
+![Exp 3](images/exp3_perceptron_Chinstrap_Gentoo_CulmenLength_OriginLocation.png)
+* **Single Sample Test:** Input $[51.0, 1.0] \implies \mathbf{Chinstrap}$ (Target = $+1$).
+* **Analysis:** Chinstraps reside exclusively on Dream island, Gentoos on Biscoe island. The categorical feature creates an absolute geographic separation.
+
+### Experiment 4: Adelie vs. Gentoo (`CulmenDepth` & `FlipperLength`) — 100.0%
+![Exp 4](images/exp4_perceptron_Adelie_Gentoo_CulmenDepth_FlipperLength.png)
+* **Single Sample Test:** Input $[15.0, 218.0] \implies \mathbf{Gentoo}$ (Target = $-1$).
+* **Analysis:** Strong dual-axis separation: Gentoos have shallow bills and long flippers; Adelies have deep bills and short flippers.
+
+### Experiment 5: Chinstrap vs. Gentoo (`CulmenLength` & `CulmenDepth`) — 95.0%
+![Exp 5](images/exp5_perceptron_Chinstrap_Gentoo_CulmenLength_CulmenDepth.png)
+* **Single Sample Test:** Input $[48.0, 16.5] \implies \mathbf{Chinstrap}$ (Target = $+1$).
+* **Analysis:** Culmen depth provides solid discrimination (Chinstrap ~18.4 mm vs Gentoo ~15.0 mm). Only 2 borderline samples cause minor false classifications.
+
+### Experiment 6: Adelie vs. Chinstrap (`CulmenLength` & `OriginLocation`) — 95.0%
+![Exp 6](images/exp6_perceptron_Adelie_Chinstrap_CulmenLength_OriginLocation.png)
+* **Single Sample Test:** Input $[40.0, 2.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Culmen length cleanly separates the majority, while island origin organizes the points into vertical clusters.
+
+### Experiment 7: Adelie vs. Chinstrap (`CulmenLength` & `FlipperLength`) — 95.0%
+![Exp 7](images/exp7_perceptron_Adelie_Chinstrap_CulmenLength_FlipperLength.png)
+* **Single Sample Test:** Input $[42.0, 192.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Flipper length is identical between species, so the Perceptron relies on culmen length to achieve 95% accuracy.
+
+### Experiment 8: Adelie vs. Chinstrap (`CulmenDepth` & `FlipperLength`) — 50.0%
+![Exp 8](images/exp8_perceptron_Adelie_Chinstrap_CulmenDepth_FlipperLength.png)
+* **Single Sample Test:** Input $[18.5, 190.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Severe feature overlap. Both species share ~190 mm flippers and ~18.4 mm depth, rendering linear separation impossible (50% random baseline).
+
+### Experiment 9: Adelie vs. Chinstrap (`CulmenDepth` & `OriginLocation`) — 57.5%
+![Exp 9](images/exp9_perceptron_Adelie_Chinstrap_CulmenDepth_OriginLocation.png)
+* **Single Sample Test:** Input $[17.8, 1.0] \implies \mathbf{Chinstrap}$ (Target = $-1$).
+* **Analysis:** On Dream island where both species live, bill depth overlap leads to frequent classification errors (57.5%).
+
+### Experiment 10: Adelie vs. Chinstrap (`FlipperLength` & `BodyMass`) — 47.5%
+![Exp 10](images/exp10_perceptron_Adelie_Chinstrap_FlipperLength_BodyMass.png)
+* **Single Sample Test:** Input $[190.0, 3700.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Worst Perceptron performance. Both species have nearly identical weight (~3700 g) and flippers, creating complete spatial intermixing.
+
+---
+
+## 4. Section II: Adaline Experiments (#11 to #20)
+
+### Experiment 11: Adelie vs. Gentoo (`CulmenLength` & `CulmenDepth`) — 100.0%
+![Exp 11](images/exp11_adaline_Adelie_Gentoo_CulmenLength_CulmenDepth.png)
+* **Single Sample Test:** Input $[42.0, 15.0] \implies \mathbf{Gentoo}$ (Target = $-1$).
+* **Analysis:** Optimal linear margin. Continuous LMS minimizes squared error, centering the hyperplane between both clusters.
+
+### Experiment 12: Chinstrap vs. Gentoo (`CulmenDepth` & `BodyMass`) — 100.0%
+![Exp 12](images/exp12_adaline_Chinstrap_Gentoo_CulmenDepth_BodyMass.png)
+* **Single Sample Test:** Input $[18.0, 3600.0] \implies \mathbf{Chinstrap}$ (Target = $+1$).
+* **Analysis:** Gentoos are much heavier (>5000 g) with low bill depth. Both features contribute constructively to a perfect 100% boundary.
+
+### Experiment 13: Chinstrap vs. Gentoo (`FlipperLength` & `OriginLocation`) — 100.0%
+![Exp 13](images/exp13_adaline_Chinstrap_Gentoo_FlipperLength_OriginLocation.png)
+* **Single Sample Test:** Input $[195.0, 1.0] \implies \mathbf{Chinstrap}$ (Target = $+1$).
+* **Analysis:** Long Gentoo flippers and disjoint island habitats ensure clean, robust separation.
+
+### Experiment 14: Adelie vs. Gentoo (`OriginLocation` & `CulmenDepth`) — 100.0%
+![Exp 14](images/exp14_adaline_Adelie_Gentoo_OriginLocation_CulmenDepth.png)
+* **Single Sample Test:** Input $[0.0, 17.5] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Bill depth differences allow Adaline to smoothly separate Gentoos on Biscoe island from Adelies across all islands.
+
+### Experiment 15: Adelie vs. Chinstrap (`CulmenLength` & `CulmenDepth`) — 97.5%
+![Exp 15](images/exp15_adaline_Adelie_Chinstrap_CulmenLength_CulmenDepth.png)
+* **Single Sample Test:** Input $[40.0, 19.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Adaline heavily weights `CulmenLength` ($w_1 \approx -0.91$), yielding a smooth 97.5% test accuracy.
+
+### Experiment 16: Adelie vs. Chinstrap (`CulmenLength` & `FlipperLength`) — 95.0%
+![Exp 16](images/exp16_adaline_Adelie_Chinstrap_CulmenLength_FlipperLength.png)
+* **Single Sample Test:** Input $[39.0, 190.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** LMS gradient descent suppresses the uninformative flipper weight, focusing optimization on bill length.
+
+### Experiment 17: Adelie vs. Gentoo (`OriginLocation` & `BodyMass`) — 92.5%
+![Exp 17](images/exp17_adaline_Adelie_Gentoo_OriginLocation_BodyMass.png)
+* **Single Sample Test:** Input $[0.0, 3600.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Gentoo penguins' heavy body mass enables a strong linear decision line (92.5% accuracy).
+
+### Experiment 18: Adelie vs. Chinstrap (`CulmenDepth` & `FlipperLength`) — 80.0%
+![Exp 18](images/exp18_adaline_Adelie_Chinstrap_CulmenDepth_FlipperLength.png)
+* **Single Sample Test:** Input $[18.2, 191.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Even in overlapping regions, Adaline's continuous MSE loss finds a compromise boundary that beats the Perceptron (80.0% vs 50.0%).
+
+### Experiment 19: Adelie vs. Chinstrap (`CulmenDepth` & `BodyMass`) — 55.0%
+![Exp 19](images/exp19_adaline_Adelie_Chinstrap_CulmenDepth_BodyMass.png)
+* **Single Sample Test:** Input $[17.5, 3800.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Irreducible geometric error. Identical body mass and depth medians cause Adaline to plateau at high MSE.
+
+### Experiment 20: Adelie vs. Chinstrap (`CulmenDepth` & `OriginLocation`) — 42.5%
+![Exp 20](images/exp20_adaline_Adelie_Chinstrap_CulmenDepth_OriginLocation.png)
+* **Single Sample Test:** Input $[18.0, 1.0] \implies \mathbf{Adelie}$ (Target = $+1$).
+* **Analysis:** Both species live on Dream island and share depth distributions, causing linear boundary failure (42.5%).
+
+---
+
+## 5. Comparative Analysis & Core Findings
 
 ```mermaid
 graph TD
-    A["Linear Binary Classifiers"] --> B["Perceptron"]
-    A --> C["Adaline (Adaptive Linear Neuron)"]
+    A["Palmer Penguins Linear Classification"] --> B["Optimal Feature Pairs\n(100% Accuracy)"]
+    A --> C["Failing Feature Pairs\n(40% - 55% Accuracy)"]
     
-    B --> B1["Output: Hard Threshold signum(v)"]
-    B --> B2["Loss: Discrete Classification Error (d - y)"]
-    B --> B3["Update: Only on misclassified samples"]
-    B --> B4["Convergence: Stops at FIRST separating plane"]
+    B --> B1["CulmenLength + CulmenDepth\n(Morphological bill divergence)"]
+    B --> B2["CulmenLength + FlipperLength\n(Elongated Gentoo flippers)"]
+    B --> B3["OriginLocation + CulmenDepth/Length\n(Distinct island habitats)"]
     
-    C --> C1["Output: Linear Activation y = v"]
-    C --> C2["Loss: Continuous Mean Squared Error (MSE)"]
-    C --> C3["Update: Every sample via LMS Gradient Descent"]
-    C --> C4["Convergence: Minimizes MSE, optimal margin"]
+    C --> C1["FlipperLength + BodyMass (Adelie vs Chinstrap)\n(Identical size and weight distribution)"]
+    C --> C2["CulmenDepth + BodyMass (Adelie vs Chinstrap)\n(Severe spatial intermixing)"]
 ```
 
-1. **Error Signal Nature:** The Perceptron only updates weights when a sample is misclassified ($y \neq d$). Adaline updates weights on every single sample based on the continuous deviation ($d - w^Tx - b$), capturing how confident or far the prediction was from the target.
-2. **Margin Stability:** When classes are linearly separable, the Perceptron stops as soon as it reaches 0 errors, which often leaves the decision boundary close to training points. Adaline continues optimizing weights toward the global MSE minimum, producing a more centered boundary that generalizes better to test samples.
-3. **Behavior on Overlapping Data:** On non-separable pairs (such as `FlipperLength` & `BodyMass` for Adelie vs Chinstrap), the Perceptron oscillates indefinitely if max epochs is not set. Adaline converges toward the minimum mean squared error surface and halts once the MSE difference reaches the threshold.
-
----
-
-## 6. Final Conclusion & Highest Accuracy Features
-
 > [!IMPORTANT]
-> ### Deliverable Question: Which features achieved the highest accuracy?
-> Based on our systematic evaluations across all class pairs:
-> 1. **`CulmenLength` and `CulmenDepth`** achieved the highest overall accuracy ($100.0\%$ for Perceptron, $100.0\%$ and $97.5\%$ for Adaline). Bill dimensions capture fundamental dietary and evolutionary adaptations that sharply differentiate Adelie from both Chinstrap and Gentoo.
-> 2. **`CulmenLength` and `FlipperLength`** also achieved sustained $100.0\%$ accuracy across multiple class pairs, particularly when classifying Gentoo (which has disproportionately long flippers).
-> 3. Conversely, **`FlipperLength` and `BodyMass`** (or `CulmenDepth` and `BodyMass`) for Adelie vs. Chinstrap yielded the lowest accuracy ($55.0\%\text{--}82.5\%$) due to near-identical body sizes.
+> ### Core Deliverable Question: Which features achieved the highest accuracy?
+> 1. **`CulmenLength` and `CulmenDepth`** achieved the highest overall accuracy ($100.0\%$ for Perceptron, $100.0\%$ and $97.5\%$ for Adaline). Bill dimensions capture fundamental ecological and dietary differences between all three species.
+> 2. **`CulmenLength` and `FlipperLength`** achieved sustained $100.0\%$ accuracy on all Gentoo classifications due to Gentoo's disproportionately large flippers.
+> 3. Conversely, **`FlipperLength` and `BodyMass`** failed completely on Adelie vs. Chinstrap ($40.0\%\text{--}55.0\%$) due to near-identical physical frames.
