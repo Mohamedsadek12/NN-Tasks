@@ -91,11 +91,14 @@ class MultiLayerPerceptron:
         self.layer_sizes = [input_dim] + hidden_layers_nodes + [output_dim]
         self.num_layers = len(self.layer_sizes)
 
+        self.layer_dcosts = [None] * (self.num_layers - 1)
+
         self.weights = []
         self.biases = []
         for i in range(self.num_layers - 1):
             w = np.random.randn(self.layer_sizes[i], self.layer_sizes[i + 1]) * 0.1
-            b = (np.random.randn(1, self.layer_sizes[i + 1]) * 0.1 if self.use_bias else np.zeros((1, self.layer_sizes[i + 1])))
+            b = (np.random.randn(1, self.layer_sizes[i + 1]) * 0.1 if self.use_bias
+                 else np.zeros((1, self.layer_sizes[i + 1])))
             
             self.weights.append(w)
             self.biases.append(b)
@@ -103,7 +106,7 @@ class MultiLayerPerceptron:
     def _activation(self, x):
         if self.activation_name == 'Sigmoid':
             return 1.0 /(1.0 + np.exp(-np.clip(x, -500, 500))) # Overflow Protection
-        elif self.activation_name == ['tanh', 'Hyperbolic Tangent']:
+        elif self.activation_name in ['tanh', 'Hyperbolic Tangent']:
             return np.tanh(x)
         else:
             raise ValueError(f"Unsupported activation: {self.activation_name}")
@@ -111,7 +114,7 @@ class MultiLayerPerceptron:
     def _activation_derivative(self, phi):
         if self.activation_name == 'Sigmoid':
             return phi * (1.0 - phi)
-        elif self.activation_name == ['tanh', 'Hyperbolic Tangent']:
+        elif self.activation_name in ['tanh', 'Hyperbolic Tangent']:
             return 1.0 - phi**2
         else:
             raise ValueError(f"Unsupported activation: {self.activation_name}")
@@ -121,10 +124,58 @@ class MultiLayerPerceptron:
         net_values = []
 
         for i in range(len(self.weights)):
-            v = np.dot(activations[-1], self.weights[i]) + (self.biases[i] if self.use_bias else 0)
+            v = (np.dot(activations[-1], self.weights[i])
+            + (self.biases[i] if self.use_bias else 0))
             net_values.append(v)
-            
+
             phi = self._activation(v)
             activations.append(phi)
 
+        #net_values is z and activations is phi(z)
         return net_values, activations
+
+    def backward(self, activations, y_target):
+        # Compute dC/dz for output layer
+        self.layer_dcosts[-1] = ((activations[-1] - y_target)
+                                  * self._activation_derivative(activations[-1]))
+
+        for i in range(self.num_layers - 3, -1, -1):
+            self.layer_dcosts[i] = (
+                np.dot(self.layer_dcosts[i + 1], self.weights[i + 1].T)
+                * self._activation_derivative(activations[i + 1])
+            )
+
+        for i in range(len(self.weights)):
+            self.weights[i] -= self.lr * np.dot(activations[i].T, self.layer_dcosts[i])
+
+            if self.use_bias:
+                self.biases[i] -= self.lr * self.layer_dcosts[i]
+
+    def fit(self, X, y):
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float)
+
+        if X.ndim == 1:
+            X = X.reshape(1, -1)
+        if y.ndim == 1:
+            y = y.reshape(1, -1) if X.shape[0] == 1 else y.reshape(-1, 1)
+
+        if X.ndim != 2 or y.ndim != 2:
+            raise ValueError("X and y must be one- or two-dimensional arrays")
+        if X.shape[0] != y.shape[0]:
+            raise ValueError("X and y must contain the same number of samples")
+        if X.shape[1] != self.layer_sizes[0]:
+            raise ValueError(
+                f"X must have {self.layer_sizes[0]} features"
+            )
+        if y.shape[1] != self.layer_sizes[-1]:
+            raise ValueError(
+                f"y must have {self.layer_sizes[-1]} output values"
+            )
+
+        for _ in range(self.epochs):
+            for xi, target in zip(X, y):
+                _, activations = self.forward(xi)
+                self.backward(activations, target.reshape(1, -1))
+
+        return self
