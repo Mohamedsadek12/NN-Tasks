@@ -91,8 +91,6 @@ class MultiLayerPerceptron:
         self.layer_sizes = [input_dim] + hidden_layers_nodes + [output_dim]
         self.num_layers = len(self.layer_sizes)
 
-        self.layer_dcosts = [None] * (self.num_layers - 1)
-
         self.weights = []
         self.biases = []
         for i in range(self.num_layers - 1):
@@ -105,7 +103,7 @@ class MultiLayerPerceptron:
 
     def _activation(self, x):
         if self.activation_name == 'Sigmoid':
-            return 1.0 /(1.0 + np.exp(-np.clip(x, -500, 500))) # Overflow Protection
+            return 1.0 / (1.0 + np.exp(-np.clip(x, -500, 500))) # Overflow Protection
         elif self.activation_name in ['tanh', 'Hyperbolic Tangent']:
             return np.tanh(x)
         else:
@@ -121,61 +119,64 @@ class MultiLayerPerceptron:
 
     def forward(self, x):
         activations = [x.reshape(1, -1)]
-        net_values = []
+        z = []
 
         for i in range(len(self.weights)):
-            v = (np.dot(activations[-1], self.weights[i])
-            + (self.biases[i] if self.use_bias else 0))
-            net_values.append(v)
+            v = (np.dot(activations[-1], self.weights[i]) + (self.biases[i] if self.use_bias else 0))
+            z.append(v)
 
-            phi = self._activation(v)
-            activations.append(phi)
+            y = self._activation(v)
+            activations.append(y)
 
-        #net_values is z and activations is phi(z)
-        return net_values, activations
+        
+        return z, activations # activations is phi(z)
 
     def backward(self, activations, y_target):
-        # Compute dC/dz for output layer
-        self.layer_dcosts[-1] = ((activations[-1] - y_target)
-                                  * self._activation_derivative(activations[-1]))
 
+        y_target = np.asarray(y_target).reshape(1, -1) # (1, output_dim)
+
+        deltas = [None] * (self.num_layers - 1)
+
+        # output layer error
+        y_out = activations[-1]
+        error_out = y_target - y_out
+        deltas[-1] = error_out * self._activation_derivative(y_out)
+
+        # hidden layers error
         for i in range(self.num_layers - 3, -1, -1):
-            self.layer_dcosts[i] = (
-                np.dot(self.layer_dcosts[i + 1], self.weights[i + 1].T)
-                * self._activation_derivative(activations[i + 1])
-            )
+            error_h = np.dot(deltas[i + 1], self.weights[i + 1].T)
+            deltas[i] = error_h * self._activation_derivative(activations[i + 1])
 
+        # update the wights
         for i in range(len(self.weights)):
-            self.weights[i] -= self.lr * np.dot(activations[i].T, self.layer_dcosts[i])
+            self.weights[i] += self.lr * np.dot(activations[i].T, deltas[i])
 
             if self.use_bias:
-                self.biases[i] -= self.lr * self.layer_dcosts[i]
+                self.biases[i] += self.lr * deltas[i]
 
     def fit(self, X, y):
-        X = np.asarray(X, dtype=float)
-        y = np.asarray(y, dtype=float)
+        n_samples = X.shape[0]
 
-        if X.ndim == 1:
-            X = X.reshape(1, -1)
-        if y.ndim == 1:
-            y = y.reshape(1, -1) if X.shape[0] == 1 else y.reshape(-1, 1)
+        for epoch in range(self.epochs):
+            indices = np.random.permutation(n_samples)
 
-        if X.ndim != 2 or y.ndim != 2:
-            raise ValueError("X and y must be one- or two-dimensional arrays")
-        if X.shape[0] != y.shape[0]:
-            raise ValueError("X and y must contain the same number of samples")
-        if X.shape[1] != self.layer_sizes[0]:
-            raise ValueError(
-                f"X must have {self.layer_sizes[0]} features"
-            )
-        if y.shape[1] != self.layer_sizes[-1]:
-            raise ValueError(
-                f"y must have {self.layer_sizes[-1]} output values"
-            )
+            for idx in indices:
+                x = X[idx]
+                target = y[idx].reshape(1, -1)
 
-        for _ in range(self.epochs):
-            for xi, target in zip(X, y):
-                _, activations = self.forward(xi)
-                self.backward(activations, target.reshape(1, -1))
+                if self.activation_name in ['tanh', 'Hyperbolic Tangent']:
+                    target = np.where(target == 0, -1.0, 1.0)
 
-        return self
+                _, activations = self.forward(x)
+                self.backward(activations, target)
+
+    def predict(self, X):
+        predictions = []
+
+        for x in X:
+            _, activations = self.forward(x)
+            out = activations[-1][0]
+            predictions.append(np.argmax(out))
+        
+        return np.array(predictions)
+
