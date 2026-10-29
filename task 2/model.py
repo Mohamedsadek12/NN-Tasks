@@ -180,3 +180,8 @@ class MultiLayerPerceptron:
         
         return np.array(predictions)
 
+def multi_class_confusion_matrix(y_true, y_pred, num_classes=3):
+  cm = np.zeros((num_classes, num_classes), dtype=int)
+  for t, p in zip(y_true, y_pred):
+    cm[t, p] += 1
+  return cm
