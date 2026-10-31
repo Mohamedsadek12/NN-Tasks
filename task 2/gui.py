@@ -100,7 +100,11 @@ class MLPGUI:
       tk.Label(sample_frame, text=f'{feat}:').grid(
           row=row, column=col, sticky='w', padx=5, pady=4
       )
-      entry = tk.Entry(sample_frame, width=12)
+      if feat == 'OriginLocation':
+        entry = ttk.Combobox(sample_frame, values=['Biscoe', 'Dream', 'Torgersen'], state='readonly', width=10)
+        entry.set('Biscoe')
+      else:
+        entry = tk.Entry(sample_frame, width=12)
       entry.grid(row=row, column=col + 1, padx=5, pady=4)
       self.sample_entries[feat] = entry
 
@@ -202,7 +206,18 @@ class MLPGUI:
       return
 
     try:
-      raw_vals = [float(self.sample_entries[f].get()) for f in self.features_list]
+      origin_map = {'biscoe': 0.0, 'dream': 1.0, 'torgersen': 2.0}
+      raw_vals = []
+      for f in self.features_list:
+        val_str = self.sample_entries[f].get().strip()
+        if f == 'OriginLocation':
+          val_lower = val_str.lower()
+          if val_lower in origin_map:
+            raw_vals.append(origin_map[val_lower])
+          else:
+            raw_vals.append(float(val_str))
+        else:
+          raw_vals.append(float(val_str))
       sample = np.array([raw_vals])
       sample_scaled = (sample - self.mean) / self.std
 
