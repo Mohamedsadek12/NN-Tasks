@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" width="100%" role="img" aria-label="مخطط التفصيل الداخلي لمكون MultiScaleFusion وتدرج الأبعاد من خرائط المراحل إلى متجه بطول 448">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+    </marker>
+  </defs>
+
+  
+  <text x="410" y="26" text-anchor="middle" fill="currentColor" font-size="16" font-weight="bold">Inside MultiScaleFusion (Neck Component)</text>
+
+  
+  <rect x="20" y="42" width="780" height="382" rx="14" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4" />
+
+  
+  <rect x="55" y="64" width="210" height="50" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" />
+  <text x="160" y="85" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">s2 (from Stage 2)</text>
+  <text x="160" y="103" text-anchor="middle" fill="currentColor" font-size="12">(B, 64, 28, 28)</text>
+
+  <line x1="160" y1="114" x2="160" y2="142" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="55" y="144" width="210" height="52" rx="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" />
+  <text x="160" y="166" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">AdaptiveAvgPool2d((1, 1))</text>
+  <text x="160" y="185" text-anchor="middle" fill="currentColor" font-size="12">Out: (B, 64, 1, 1)</text>
+
+  <line x1="160" y1="196" x2="160" y2="224" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="55" y="226" width="210" height="54" rx="8" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" />
+  <text x="160" y="249" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">Flatten(1) + BatchNorm1d(64)</text>
+  <text x="160" y="268" text-anchor="middle" fill="currentColor" font-size="12">f2: (B, 64)</text>
+
+  
+  <rect x="305" y="64" width="210" height="50" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" />
+  <text x="410" y="85" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">s3 (from Stage 3)</text>
+  <text x="410" y="103" text-anchor="middle" fill="currentColor" font-size="12">(B, 128, 14, 14)</text>
+
+  <line x1="410" y1="114" x2="410" y2="142" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="305" y="144" width="210" height="52" rx="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" />
+  <text x="410" y="166" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">AdaptiveAvgPool2d((1, 1))</text>
+  <text x="410" y="185" text-anchor="middle" fill="currentColor" font-size="12">Out: (B, 128, 1, 1)</text>
+
+  <line x1="410" y1="196" x2="410" y2="224" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="305" y="226" width="210" height="54" rx="8" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" />
+  <text x="410" y="249" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">Flatten(1) + BatchNorm1d(128)</text>
+  <text x="410" y="268" text-anchor="middle" fill="currentColor" font-size="12">f3: (B, 128)</text>
+
+  
+  <rect x="555" y="64" width="210" height="50" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" />
+  <text x="660" y="85" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">s4 (from Stage 4)</text>
+  <text x="660" y="103" text-anchor="middle" fill="currentColor" font-size="12">(B, 256, 7, 7)</text>
+
+  <line x1="660" y1="114" x2="660" y2="142" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="555" y="144" width="210" height="52" rx="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" />
+  <text x="660" y="166" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">AdaptiveAvgPool2d((1, 1))</text>
+  <text x="660" y="185" text-anchor="middle" fill="currentColor" font-size="12">Out: (B, 256, 1, 1)</text>
+
+  <line x1="660" y1="196" x2="660" y2="224" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="555" y="226" width="210" height="54" rx="8" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" />
+  <text x="660" y="249" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">Flatten(1) + BatchNorm1d(256)</text>
+  <text x="660" y="268" text-anchor="middle" fill="currentColor" font-size="12">f4: (B, 256)</text>
+
+  
+  <path d="M 160 280 L 160 310 L 340 310 L 340 338" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+  <line x1="410" y1="280" x2="410" y2="338" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+  <path d="M 660 280 L 660 310 L 480 310 L 480 338" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="245" y="340" width="330" height="62" rx="8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" />
+  <text x="410" y="366" text-anchor="middle" fill="currentColor" font-size="14" font-weight="bold">torch.cat([f2, f3, f4], dim=1)</text>
+  <text x="410" y="388" text-anchor="middle" fill="currentColor" font-size="12">Fused Output: (B, 448)  [64 + 128 + 256]</text>
+</svg>

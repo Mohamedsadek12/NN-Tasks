@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" width="1180" height="560">
+  <defs>
+    
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000" />
+    </marker>
+
+    
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+    </marker>
+
+    <style>
+      .latex {
+        font-family: 'Latin Modern Roman', 'CMU Serif', 'Times New Roman', Georgia, serif;
+        fill: #000000;
+        text-anchor: middle;
+      }
+      .title { font-size: 22px; font-weight: bold; }
+      .b-title { font-size: 16px; font-weight: bold; }
+      .b-sub { font-size: 12.5px; }
+      .b-sub-red { font-size: 12px; fill: #b91c1c; font-weight: bold; }
+      .b-old { font-size: 11px; fill: #6b7280; text-decoration: line-through; }
+      .edge { stroke: #000000; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .edge-dash { stroke: #000000; stroke-width: 2; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrow); }
+      .edge-red { stroke: #b91c1c; stroke-width: 2.2; fill: none; marker-end: url(#arrow-red); }
+      .box-light { fill: #efefef; stroke: #000000; stroke-width: 2; rx: 14; ry: 14; }
+      .box-mid { fill: #d6d6d6; stroke: #000000; stroke-width: 2.2; rx: 14; ry: 14; }
+      .box-red { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2.4; rx: 14; ry: 14; }
+      .box-changed { fill: #fef2f2; stroke: #b91c1c; stroke-width: 2.2; rx: 14; ry: 14; }
+      .legend-text {
+        font-family: 'Latin Modern Roman', 'CMU Serif', 'Times New Roman', Georgia, serif;
+        font-size: 13px;
+        fill: #111827;
+        text-anchor: start;
+      }
+    </style>
+  </defs>
+
+  
+  <text x="590" y="34" class="latex title">MSRFNet v2 Architecture &amp; Training Changes (vs. v1 Baseline)</text>
+
+  
+  <rect x="28" y="58" width="465" height="68" class="box-red" />
+  <text x="260" y="80" class="latex b-title" fill="#991b1b">v2 Data Aug &amp; Batch Mixing (Train Only)</text>
+  <text x="260" y="99" class="latex b-sub" fill="#7f1d1d">RandomResizedCrop(0.8–1.0) · Rot90° (p=0.5) · ColorJitter(0.1, 0.1)</text>
+  <text x="260" y="116" class="latex b-sub-red">+ Mixup / CutMix   ·   − saturation jitter &amp; Rot(20°)</text>
+
+  
+  <line x1="94" y1="126" x2="94" y2="162" class="edge-red" />
+
+  
+
+  
+  <rect x="28" y="166" width="132" height="106" class="box-changed" />
+  <text x="94" y="198" class="latex b-title" fill="#991b1b">Input</text>
+  <text x="94" y="218" class="latex b-sub-red">3×256×256</text>
+  <text x="94" y="236" class="latex b-old">was 3×224×224</text>
+  <text x="94" y="255" class="latex b-sub" fill="#7f1d1d">(higher res)</text>
+
+  <line x1="160" y1="219" x2="196" y2="219" class="edge" />
+
+  
+  <rect x="200" y="166" width="136" height="106" class="box-light" />
+  <text x="268" y="199" class="latex b-title">Stem</text>
+  <text x="268" y="219" class="latex b-sub">2× Conv 3×3 (s=2)</text>
+  <text x="268" y="239" class="latex b-sub-red">32×64×64</text>
+  <text x="268" y="256" class="latex b-old">was 56×56</text>
+
+  <line x1="336" y1="219" x2="372" y2="219" class="edge" />
+
+  
+  <rect x="376" y="166" width="150" height="106" class="box-light" />
+  <text x="451" y="199" class="latex b-title">Stage 1</text>
+  <text x="451" y="219" class="latex b-sub">2× ResBlock (32)</text>
+  <text x="451" y="239" class="latex b-sub-red">32×64×64</text>
+  <text x="451" y="256" class="latex b-old">was 56×56</text>
+
+  <line x1="526" y1="219" x2="562" y2="219" class="edge" />
+
+  
+  <rect x="566" y="166" width="168" height="106" class="box-mid" />
+  <text x="650" y="199" class="latex b-title">Stage 2</text>
+  <text x="650" y="219" class="latex b-sub">ResBlock (32→64, s=2)</text>
+  <text x="650" y="239" class="latex b-sub-red">64×32×32</text>
+  <text x="650" y="256" class="latex b-old">was 28×28</text>
+
+  <line x1="734" y1="219" x2="770" y2="219" class="edge" />
+
+  
+  <rect x="774" y="166" width="172" height="106" class="box-mid" />
+  <text x="860" y="199" class="latex b-title">Stage 3</text>
+  <text x="860" y="219" class="latex b-sub">ResBlock (64→128, s=2)</text>
+  <text x="860" y="239" class="latex b-sub-red">128×16×16</text>
+  <text x="860" y="256" class="latex b-old">was 14×14</text>
+
+  <line x1="946" y1="219" x2="982" y2="219" class="edge" />
+
+  
+  <rect x="986" y="166" width="166" height="106" class="box-mid" />
+  <text x="1069" y="199" class="latex b-title">Stage 4</text>
+  <text x="1069" y="219" class="latex b-sub">ResBlock (128→256, s=2)</text>
+  <text x="1069" y="239" class="latex b-sub-red">256×8×8</text>
+  <text x="1069" y="256" class="latex b-old">was 7×7</text>
+
+  
+  <line x1="650" y1="272" x2="650" y2="330" class="edge-dash" />
+  <line x1="860" y1="272" x2="860" y2="330" class="edge-dash" />
+  <line x1="1069" y1="272" x2="1069" y2="330" class="edge-dash" />
+
+  
+  <rect x="576" y="334" width="148" height="72" class="box-light" />
+  <text x="650" y="365" class="latex b-title">GAP + BN1d</text>
+  <text x="650" y="388" class="latex b-sub">64-d vector</text>
+
+  <rect x="786" y="334" width="148" height="72" class="box-light" />
+  <text x="860" y="365" class="latex b-title">GAP + BN1d</text>
+  <text x="860" y="388" class="latex b-sub">128-d vector</text>
+
+  <rect x="995" y="334" width="148" height="72" class="box-light" />
+  <text x="1069" y="365" class="latex b-title">GAP + BN1d</text>
+  <text x="1069" y="388" class="latex b-sub">256-d vector</text>
+
+  
+  <polyline points="650,406 650,432 820,432 820,452" class="edge" />
+  <line x1="860" y1="406" x2="860" y2="452" class="edge" />
+  <polyline points="1069,406 1069,432 900,432 900,452" class="edge" />
+
+  
+  
+  <rect x="735" y="456" width="250" height="84" class="box-mid" />
+  <text x="860" y="490" class="latex b-title">MSRFNeck (Concat)</text>
+  <text x="860" y="514" class="latex b-sub">64 + 128 + 256 = 448-d</text>
+
+  
+  <line x1="735" y1="498" x2="638" y2="498" class="edge" />
+
+  
+  <rect x="380" y="456" width="254" height="84" class="box-light" />
+  <text x="507" y="490" class="latex b-title">Classifier Head</text>
+  <text x="507" y="514" class="latex b-sub">Dropout(0.4) → Linear(448→11)</text>
+
+  
+  <line x1="380" y1="498" x2="314" y2="498" class="edge-red" />
+
+  
+  <rect x="28" y="456" width="282" height="84" class="box-red" />
+  <text x="169" y="483" class="latex b-title" fill="#991b1b">v2 Training &amp; Loss</text>
+  <text x="169" y="505" class="latex b-sub" fill="#7f1d1d">Label Smoothing: 0.1 → <tspan font-weight="bold" fill="#b91c1c">0.05</tspan></text>
+  <text x="169" y="525" class="latex b-sub" fill="#7f1d1d">Epochs: 35 → <tspan font-weight="bold" fill="#b91c1c">80</tspan>  (CosineAnnealingLR)</text>
+
+  
+  <rect x="28" y="346" width="22" height="16" rx="4" ry="4" fill="#efefef" stroke="#000000" stroke-width="1.8" />
+  <text x="58" y="359" class="legend-text">Unchanged layer / module (from v1)</text>
+
+  <rect x="28" y="372" width="22" height="16" rx="4" ry="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="2" />
+  <text x="58" y="385" class="legend-text">Modified or added in v2 (pipeline / resolution / training)</text>
+
+  <text x="28" y="411" class="legend-text" fill="#b91c1c" font-weight="bold">Red text = updated v2 shape or hyperparameter</text>
+</svg>

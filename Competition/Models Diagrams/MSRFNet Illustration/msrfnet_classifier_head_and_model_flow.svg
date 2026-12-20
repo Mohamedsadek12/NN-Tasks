@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 425" width="100%" role="img" aria-label="مخطط التفصيل الداخلي لمكون ClassifierHead وتجميع الموديل النهائي MSResNet">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+    </marker>
+  </defs>
+
+  
+  <text x="210" y="28" text-anchor="middle" fill="currentColor" font-size="15" font-weight="bold">Inside ClassifierHead (Head Component)</text>
+
+  
+  <rect x="25" y="42" width="370" height="360" rx="14" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4" />
+
+  
+  <rect x="75" y="64" width="270" height="52" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" />
+  <text x="210" y="86" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">head_vector (from MSFNeck)</text>
+  <text x="210" y="105" text-anchor="middle" fill="currentColor" font-size="12">Shape: (B, 448)</text>
+
+  <line x1="210" y1="116" x2="210" y2="144" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="75" y="146" width="270" height="54" rx="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" />
+  <text x="210" y="169" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">nn.Dropout(p=0.4)</text>
+  <text x="210" y="188" text-anchor="middle" fill="currentColor" font-size="12">Active in train() only — Shape: (B, 448)</text>
+
+  <line x1="210" y1="200" x2="210" y2="228" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="75" y="230" width="270" height="54" rx="8" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" />
+  <text x="210" y="253" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">nn.Linear(in=448, out=11)</text>
+  <text x="210" y="272" text-anchor="middle" fill="currentColor" font-size="12">Linear Projection — Shape: (B, 11)</text>
+
+  <line x1="210" y1="284" x2="210" y2="312" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="55" y="314" width="310" height="62" rx="8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" />
+  <text x="210" y="339" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">Raw Class Logits: (B, 11)</text>
+  <text x="210" y="359" text-anchor="middle" fill="currentColor" font-size="12">No Softmax here (CrossEntropyLoss applies it)</text>
+
+  
+  <text x="610" y="28" text-anchor="middle" fill="currentColor" font-size="15" font-weight="bold">Full MSResNet Assembly (3 Modules)</text>
+
+  
+  <rect x="425" y="42" width="370" height="360" rx="14" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4" />
+
+  
+  <rect x="475" y="64" width="270" height="48" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.5" />
+  <text x="610" y="85" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">Input Image</text>
+  <text x="610" y="103" text-anchor="middle" fill="currentColor" font-size="12">(B, 3, 224, 224)</text>
+
+  <line x1="610" y1="112" x2="610" y2="140" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="475" y="142" width="270" height="56" rx="8" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="1.5" />
+  <text x="610" y="166" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">1. self.backbone(x)</text>
+  <text x="610" y="185" text-anchor="middle" fill="currentColor" font-size="12">Returns tuple: (s2, s3, s4)</text>
+
+  <line x1="610" y1="198" x2="610" y2="226" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="475" y="228" width="270" height="56" rx="8" fill="currentColor" fill-opacity="0.11" stroke="currentColor" stroke-width="1.5" />
+  <text x="610" y="252" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">2. self.neck(s2, s3, s4)</text>
+  <text x="610" y="271" text-anchor="middle" fill="currentColor" font-size="12">Returns: head_vector (B, 448)</text>
+
+  <line x1="610" y1="284" x2="610" y2="312" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="475" y="314" width="270" height="62" rx="8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" />
+  <text x="610" y="339" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">3. self.head(head_vector)</text>
+  <text x="610" y="359" text-anchor="middle" fill="currentColor" font-size="12">Returns: logits (B, 11)</text>
+</svg>

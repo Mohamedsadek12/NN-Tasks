@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 740" width="980" height="740" role="img" aria-label="SceneNet Stem Block — Internal Structure">
+  <title>SceneNet Stem Block — Internal Structure</title>
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-skip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-proj" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="978" height="738" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="36.0" y="42.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#0F172A">Stem Block — self.net = nn.Sequential(...)</text>
+  <text x="36.0" y="65.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#475569">Two strided 3x3 convolutions reduce spatial size by 4x and expand RGB channels from 3 -&gt; 16 -&gt; 32</text>
+  <rect x="768.4" y="26" width="175.6" height="28" rx="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="856.2" y="43.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">5,136 trainable params</text>
+  <line x1="36" y1="81" x2="944" y2="81" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="69.0" y="172" width="442" height="432" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="85.0" y="193.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.05em">STEM.SELF.NET (NN.SEQUENTIAL)</text>
+  <rect x="131.0" y="102.0" width="318.0" height="46.0" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="290.0" y="121.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">Input Image Tensor  x</text>
+  <text x="290.0" y="137.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.92">(B, 3, 224, 224) | alt: (B, 3, 256, 256)</text>
+  <line x1="290.0" y1="148.0" x2="290.0" y2="206.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="95.0" y="208.0" width="390.0" height="48.0" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="290.0" y="228.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Conv2d (3 -&gt; 16)</text>
+  <text x="290.0" y="244.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">k=3, s=2, p=1, bias=False | 432 params</text>
+  <line x1="290.0" y1="256.0" x2="290.0" y2="268.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="95.0" y="270.0" width="390.0" height="44.0" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="290.0" y="288.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#78350F" text-anchor="middle">BatchNorm2d (16)</text>
+  <text x="290.0" y="304.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#78350F" text-anchor="middle" fill-opacity="0.92">gamma, beta trainable | 32 params</text>
+  <line x1="290.0" y1="314.0" x2="290.0" y2="326.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="95.0" y="328.0" width="390.0" height="40.0" rx="8" fill="#D1FAE5" stroke="#059669" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="290.0" y="344.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#064E3B" text-anchor="middle">GELU()</text>
+  <text x="290.0" y="360.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#064E3B" text-anchor="middle" fill-opacity="0.92">exact/default | 0 params</text>
+  <line x1="290.0" y1="368.0" x2="290.0" y2="410.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="162.0" y="378.0" width="256.0" height="22.0" rx="11.0" fill="#F1F5F9" stroke="#64748B" stroke-width="1"/>
+  <text x="290.0" y="392.4" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.1" font-weight="700" fill="#0F172A" text-anchor="middle">(B, 16, 112, 112) | alt: 128x128</text>
+  <rect x="95.0" y="412.0" width="390.0" height="48.0" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="290.0" y="432.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Conv2d (16 -&gt; 32)</text>
+  <text x="290.0" y="448.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">k=3, s=2, p=1, bias=False | 4,608 params</text>
+  <line x1="290.0" y1="460.0" x2="290.0" y2="472.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="95.0" y="474.0" width="390.0" height="44.0" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="290.0" y="492.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#78350F" text-anchor="middle">BatchNorm2d (32)</text>
+  <text x="290.0" y="508.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#78350F" text-anchor="middle" fill-opacity="0.92">gamma, beta trainable | 64 params</text>
+  <line x1="290.0" y1="518.0" x2="290.0" y2="530.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="95.0" y="532.0" width="390.0" height="40.0" rx="8" fill="#D1FAE5" stroke="#059669" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="290.0" y="548.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#064E3B" text-anchor="middle">GELU()</text>
+  <text x="290.0" y="564.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#064E3B" text-anchor="middle" fill-opacity="0.92">exact/default | 0 params</text>
+  <line x1="290.0" y1="572.0" x2="290.0" y2="624.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="121.0" y="626.0" width="338.0" height="52.0" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="290.0" y="648.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">Output Feature Map</text>
+  <text x="290.0" y="664.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.92">(B, 32, 56, 56) | alt: (B, 32, 64, 64)</text>
+  <rect x="548" y="172" width="396" height="248" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#shadow)"/>
+  <text x="568.0" y="198.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.05em">PARAMETER BREAKDOWN</text>
+  <line x1="564" y1="208" x2="928" y2="208" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="568.0" y="230.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="700" fill="#1E293B">Layer</text>
+  <text x="726.0" y="230.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="500" fill="#64748B">Formula</text>
+  <text x="924.0" y="230.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.3" font-weight="700" fill="#0F172A" text-anchor="end">Params</text>
+  <text x="568.0" y="254.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="500" fill="#1E293B">Conv2d #1</text>
+  <text x="726.0" y="254.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="500" fill="#64748B">3x16x3x3</text>
+  <text x="924.0" y="254.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.3" font-weight="500" fill="#0F172A" text-anchor="end">432</text>
+  <text x="568.0" y="278.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="500" fill="#1E293B">BatchNorm2d #1</text>
+  <text x="726.0" y="278.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="500" fill="#64748B">2x16 (g, b)</text>
+  <text x="924.0" y="278.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.3" font-weight="500" fill="#0F172A" text-anchor="end">32</text>
+  <text x="568.0" y="302.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="500" fill="#1E293B">GELU #1</text>
+  <text x="726.0" y="302.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="500" fill="#64748B">—</text>
+  <text x="924.0" y="302.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.3" font-weight="500" fill="#0F172A" text-anchor="end">0</text>
+  <text x="568.0" y="326.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="500" fill="#1E293B">Conv2d #2</text>
+  <text x="726.0" y="326.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="500" fill="#64748B">16x32x3x3</text>
+  <text x="924.0" y="326.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.3" font-weight="500" fill="#0F172A" text-anchor="end">4,608</text>
+  <text x="568.0" y="350.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="500" fill="#1E293B">BatchNorm2d #2</text>
+  <text x="726.0" y="350.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="500" fill="#64748B">2x32 (g, b)</text>
+  <text x="924.0" y="350.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.3" font-weight="500" fill="#0F172A" text-anchor="end">64</text>
+  <text x="568.0" y="374.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="500" fill="#1E293B">GELU #2</text>
+  <text x="726.0" y="374.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="500" fill="#64748B">—</text>
+  <text x="924.0" y="374.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.3" font-weight="500" fill="#0F172A" text-anchor="end">0</text>
+  <line x1="564" y1="382" x2="928" y2="382" stroke="#94A3B8" stroke-width="1"/>
+  <text x="568.0" y="398.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="700" fill="#1E293B">Stem Total</text>
+  <text x="726.0" y="398.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="500" fill="#64748B">trainable</text>
+  <text x="924.0" y="398.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.3" font-weight="700" fill="#0F172A" text-anchor="end">5,136</text>
+  <rect x="548" y="442" width="396" height="162" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="568.0" y="467.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="9.6" font-weight="700" fill="#64748B" letter-spacing="0.04em">OUTPUT SIZE FORMULA (PER CONV s=2, k=3, p=1)</text>
+  <text x="568.0" y="491.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10.2" font-weight="600" fill="#1E293B">H_out = floor((H_in + 2*1 - 3) / 2) + 1</text>
+  <line x1="564" y1="503" x2="928" y2="503" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="568.0" y="526.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="700" fill="#334155">224 x 224 input:</text>
+  <text x="700.0" y="526.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="600" fill="#0F172A">224 -&gt; 112 -&gt; 56</text>
+  <text x="568.0" y="550.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.3" font-weight="700" fill="#334155">256 x 256 input:</text>
+  <text x="700.0" y="550.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="600" fill="#0F172A">256 -&gt; 128 -&gt; 64</text>
+  <text x="568.0" y="576.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.2" font-weight="400" fill="#64748B">Both Conv2d layers use bias=False because</text>
+  <text x="568.0" y="592.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.2" font-weight="400" fill="#64748B">BatchNorm2d absorbs shift via learned beta.</text>
+  <rect x="36.0" y="704" width="13" height="13" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1.3"/>
+  <text x="55.0" y="714.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#334155">Tensor</text>
+  <rect x="113.8" y="704" width="13" height="13" rx="3" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="132.8" y="714.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#334155">Conv2d (bias=False, Kaiming init)</text>
+  <rect x="361.7" y="704" width="13" height="13" rx="3" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+  <text x="380.7" y="714.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#334155">BatchNorm2d</text>
+  <rect x="471.0" y="704" width="13" height="13" rx="3" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="490.0" y="714.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="500" fill="#334155">GELU Activation</text>
+</svg>

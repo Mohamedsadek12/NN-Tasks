@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 290" width="860" height="290">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="290" fill="#ffffff"/>
+  <rect x="10" y="10" width="840" height="270" rx="3" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>
+
+  <text x="430.0" y="36.0" font-family="Times New Roman, Georgia, serif" font-size="16" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">CNN1 — Hidden Fully Connected Layer &amp; Regularization</text>
+  <text x="430.0" y="54.0" font-family="Times New Roman, Georgia, serif" font-size="10.8" font-weight="normal" font-style="italic" fill="#475569" text-anchor="middle">Linear projection 256 → 128 with ReLU activation and Dropout(0.4)  |  32,896 trainable parameters</text>
+
+  <!-- Input vector -->
+  <rect x="68" y="92" width="32" height="112" rx="2" fill="#fef3c7" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="84.0" y="152.0" font-family="Times New Roman, Georgia, serif" font-size="10" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle" transform="rotate(-90 84 152)">256-D</text>
+  <text x="84.0" y="220.0" font-family="Times New Roman, Georgia, serif" font-size="9.6" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">(B, 256)</text>
+  <text x="84.0" y="78.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Input</text>
+
+  <line x1="100" y1="148" x2="174" y2="148" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+  <!-- Linear(256, 128) -->
+  <rect x="180" y="108" width="160" height="80" rx="3" fill="#e0e7ff" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="260.0" y="136.0" font-family="Times New Roman, Georgia, serif" font-size="11.2" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Linear(256, 128)</text>
+  <text x="260.0" y="153.0" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">W: 128 × 256  (32,768)</text>
+  <text x="260.0" y="168.0" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">b: 128  (bias = True)</text>
+  <text x="260.0" y="204.0" font-family="Times New Roman, Georgia, serif" font-size="9.3" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">32,896 params</text>
+
+  <line x1="340" y1="148" x2="394" y2="148" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- ReLU -->
+  <rect x="400" y="116" width="108" height="64" rx="3" fill="#ede9fe" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="454.0" y="142.0" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">ReLU</text>
+  <text x="454.0" y="158.0" font-family="Times New Roman, Georgia, serif" font-size="9.4" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">inplace = True</text>
+  <text x="454.0" y="172.0" font-family="Times New Roman, Georgia, serif" font-size="9.1" font-weight="normal" font-style="italic" fill="#475569" text-anchor="middle">f(z) = max(0, z)</text>
+  <text x="454.0" y="204.0" font-family="Times New Roman, Georgia, serif" font-size="9.3" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">0 params</text>
+
+  <line x1="508" y1="148" x2="562" y2="148" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- Dropout(0.4) -->
+  <rect x="568" y="112" width="128" height="72" rx="3" fill="#ffe4e6" stroke="#1e293b" stroke-width="1.15" stroke-dasharray="4,2"/>
+  <text x="632.0" y="138.0" font-family="Times New Roman, Georgia, serif" font-size="10.8" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Dropout(p = 0.4)</text>
+  <text x="632.0" y="154.0" font-family="Times New Roman, Georgia, serif" font-size="9.4" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">randomly zeroes 40%</text>
+  <text x="632.0" y="168.0" font-family="Times New Roman, Georgia, serif" font-size="9.2" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">(active in train only)</text>
+  <text x="632.0" y="204.0" font-family="Times New Roman, Georgia, serif" font-size="9.3" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">0 params</text>
+
+  <line x1="696" y1="148" x2="754" y2="148" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+  <!-- Output vector -->
+  <rect x="762" y="104" width="32" height="88" rx="2" fill="#dcfce7" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="778.0" y="152.0" font-family="Times New Roman, Georgia, serif" font-size="10" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle" transform="rotate(-90 778 152)">128-D</text>
+  <text x="778.0" y="208.0" font-family="Times New Roman, Georgia, serif" font-size="9.6" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">(B, 128)</text>
+  <text x="778.0" y="88.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Output</text>
+
+  <text x="430.0" y="260.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1e293b" text-anchor="middle">Figure: Hidden fully connected projection, non-linearity, and dropout regularization in CNN1.</text>
+
+</svg>

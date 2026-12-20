@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 312" width="960" height="312">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#222222"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#666666"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="312" fill="#ffffff"/>
+  <rect x="12" y="12" width="936" height="288" rx="4" fill="none" stroke="#cccccc" stroke-width="0.9"/>
+  <text x="480.0" y="42" font-family="Times New Roman, Georgia, serif" font-size="18" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Component 6: TransformerEncoderBlock</text>
+  <text x="480.0" y="61" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-style="italic" fill="#4a4a4a" text-anchor="middle">Pre-Normalization Encoder Layer with Multi-Head Self-Attention, MLP, and DropPath</text>
+  <text x="48" y="184" font-family="Times New Roman, Georgia, serif" font-size="13" font-weight="bold" font-style="italic" fill="#1a1a1a" text-anchor="middle">z_l</text>
+  <text x="48" y="200" font-family="Times New Roman, Georgia, serif" font-size="8.5" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">(B, 257, 384)</text>
+  <line x1="76" y1="180" x2="102" y2="180" stroke="#222222" stroke-width="1.25"/>
+  <circle cx="102" cy="180" r="2.5" fill="#222222"/>
+  <path d="M 102 180 L 102 108 L 444 108 L 444 164" fill="none" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <text x="273" y="100" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="italic" fill="#444444" text-anchor="middle">Residual Skip Connection 1</text>
+  <line x1="102" y1="180" x2="128" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="130" y="152" width="68" height="56" rx="3" fill="#efefef" stroke="#444444" stroke-width="1.15"/>
+  <text x="164.0" y="176.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">norm1</text>
+  <text x="164.0" y="191.0" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#444444" text-anchor="middle">LayerNorm</text>
+  <line x1="198" y1="180" x2="222" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="224" y="140" width="114" height="80" rx="3" fill="#dceadc" stroke="#2f5236" stroke-width="1.15"/>
+  <text x="281.0" y="168.5" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">MHSA</text>
+  <text x="281.0" y="183.5" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#2f5236" text-anchor="middle">heads = 6</text>
+  <text x="281.0" y="198.5" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">drop = 0.1</text>
+  <line x1="338" y1="180" x2="360" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="362" y="152" width="56" height="56" rx="3" fill="#fdf3e7" stroke="#b06d2c" stroke-width="1.15"/>
+  <text x="390.0" y="176.0" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">DropPath</text>
+  <text x="390.0" y="191.0" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="italic" fill="#b06d2c" text-anchor="middle">p_l</text>
+  <line x1="418" y1="180" x2="429" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <circle cx="444" cy="180" r="14" fill="#ffffff" stroke="#222222" stroke-width="1.25"/>
+  <text x="444" y="185" font-family="Times New Roman, Georgia, serif" font-size="16" font-weight="bold" fill="#1a1a1a" text-anchor="middle">+</text>
+  <line x1="458" y1="180" x2="488" y2="180" stroke="#222222" stroke-width="1.25"/>
+  <circle cx="488" cy="180" r="2.5" fill="#222222"/>
+  <path d="M 488 180 L 488 108 L 830 108 L 830 164" fill="none" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <text x="659" y="100" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="italic" fill="#444444" text-anchor="middle">Residual Skip Connection 2</text>
+  <line x1="488" y1="180" x2="514" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="516" y="152" width="68" height="56" rx="3" fill="#efefef" stroke="#444444" stroke-width="1.15"/>
+  <text x="550.0" y="176.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">norm2</text>
+  <text x="550.0" y="191.0" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#444444" text-anchor="middle">LayerNorm</text>
+  <line x1="584" y1="180" x2="608" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="610" y="140" width="114" height="80" rx="3" fill="#e6e2f0" stroke="#4b3f72" stroke-width="1.15"/>
+  <text x="667.0" y="168.5" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">MLPBlock</text>
+  <text x="667.0" y="183.5" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#4b3f72" text-anchor="middle">384→1536→384</text>
+  <text x="667.0" y="198.5" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">drop = 0.1</text>
+  <line x1="724" y1="180" x2="746" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="748" y="152" width="56" height="56" rx="3" fill="#fdf3e7" stroke="#b06d2c" stroke-width="1.15"/>
+  <text x="776.0" y="176.0" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">DropPath</text>
+  <text x="776.0" y="191.0" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="italic" fill="#b06d2c" text-anchor="middle">p_l</text>
+  <line x1="804" y1="180" x2="815" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <circle cx="830" cy="180" r="14" fill="#ffffff" stroke="#222222" stroke-width="1.25"/>
+  <text x="830" y="185" font-family="Times New Roman, Georgia, serif" font-size="16" font-weight="bold" fill="#1a1a1a" text-anchor="middle">+</text>
+  <line x1="844" y1="180" x2="874" y2="180" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <text x="908" y="184" font-family="Times New Roman, Georgia, serif" font-size="13" font-weight="bold" font-style="italic" fill="#1a1a1a" text-anchor="middle">z_l+1</text>
+  <text x="908" y="200" font-family="Times New Roman, Georgia, serif" font-size="8.5" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">(B, 257, 384)</text>
+  <rect x="34" y="254" width="892" height="32" rx="3" fill="#f7f7f7" stroke="#cccccc" stroke-width="0.8"/>
+  <text x="480" y="274" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#444444" text-anchor="middle">Pre-Norm Formulation:   z′ = z_l + DropPath(MHSA(LN(z_l)))     |     z_{l+1} = z′ + DropPath(MLP(LN(z′)))     (repeated ×6 blocks)</text>
+</svg>

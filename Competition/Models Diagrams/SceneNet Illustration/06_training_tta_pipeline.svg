@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 626" width="1520" height="626" role="img" aria-label="SceneNet Training, Augmentation &amp; 8x TTA Inference Pipeline">
+  <title>SceneNet Training, Augmentation &amp; 8x TTA Inference Pipeline</title>
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-skip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-proj" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1518" height="624" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="36.0" y="42.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#0F172A">SceneNet — Training &amp; 8x TTA Inference Pipeline</text>
+  <text x="36.0" y="65.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#475569">End-to-end workflow from SceneNetCode_2.py: enhanced augmentations, MixUp/CutMix, AdamW + OneCycleLR + AMP, and 8-view TTA</text>
+  <rect x="1267.6" y="26" width="216.4" height="28" rx="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1375.8" y="43.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">SCENENET_HPARAMS | epochs=60</text>
+  <line x1="36" y1="81" x2="1484" y2="81" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="28" y="102" width="1464" height="272" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="46.0" y="124.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" font-weight="700" fill="#64748B" letter-spacing="0.04em">TRAINING LOOP  (RUN_TRAINING_SCENENET = True  |  batch_size=32, shuffle=True, drop_last=True)</text>
+  <rect x="46.0" y="140.0" width="272.0" height="214.0" rx="10" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="182.0" y="166.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#581C87" text-anchor="middle">enhanced_train_transform</text>
+  <text x="60.0" y="182.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#581C87" fill-opacity="0.92">RandomResizedCrop(IMG_SIZE,</text>
+  <text x="60.0" y="200.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#581C87" fill-opacity="0.92">  scale=(0.8,1.0), ratio=(0.9,1.1))</text>
+  <text x="60.0" y="219.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#581C87" fill-opacity="0.92">RandomHorizontalFlip(p=0.5)</text>
+  <text x="60.0" y="237.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#581C87" fill-opacity="0.92">RandomVerticalFlip(p=0.5)</text>
+  <text x="60.0" y="256.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#581C87" fill-opacity="0.92">RandomApply(Rot90 deg, p=0.5)</text>
+  <text x="60.0" y="274.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#581C87" fill-opacity="0.92">ColorJitter(0.2, 0.2, 0.2, 0.05)</text>
+  <text x="60.0" y="293.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#581C87" fill-opacity="0.92">ToTensor() + Normalize(mean, std)</text>
+  <text x="60.0" y="311.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#581C87" fill-opacity="0.92">RandomErasing(p=0.25, 0.02-0.15)</text>
+  <line x1="318.0" y1="247.0" x2="346.0" y2="247.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="348" y="140" width="272" height="214" rx="10" fill="#FFFFFF" stroke="#9333EA" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="484.0" y="165.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.6" font-weight="700" fill="#581C87" text-anchor="middle">apply_mixup_or_cutmix (p=0.5)</text>
+  <rect x="362.0" y="180.0" width="244.0" height="42.0" rx="7" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+  <text x="484.0" y="197.8" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#0F172A" text-anchor="middle">Clean Batch (50%)</text>
+  <text x="484.0" y="213.8" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.92">lambda = 1.0, targets untouched</text>
+  <rect x="362.0" y="232.0" width="244.0" height="50.0" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="484.0" y="247.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#4C1D95" text-anchor="middle">MixUp (25% overall)</text>
+  <text x="484.0" y="263.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#4C1D95" text-anchor="middle" fill-opacity="0.92">lambda ~ Beta(0.2, 0.2)</text>
+  <text x="484.0" y="277.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#4C1D95" text-anchor="middle" fill-opacity="0.92">lam*x + (1-lam)*x_perm</text>
+  <rect x="362.0" y="292.0" width="244.0" height="50.0" rx="7" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+  <text x="484.0" y="307.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#134E4A" text-anchor="middle">CutMix (25% overall)</text>
+  <text x="484.0" y="323.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#134E4A" text-anchor="middle" fill-opacity="0.92">lam ~ Beta(1,1) + rand_bbox</text>
+  <text x="484.0" y="337.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#134E4A" text-anchor="middle" fill-opacity="0.92">lam = 1 - exact area ratio</text>
+  <line x1="620.0" y1="247.0" x2="648.0" y2="247.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="650.0" y="168.0" width="198.0" height="158.0" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="749.0" y="196.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">SceneNet Forward</text>
+  <text x="749.0" y="212.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">2.80M trainable params</text>
+  <text x="749.0" y="230.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">torch.autocast (CUDA AMP)</text>
+  <text x="749.0" y="249.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">Dropout(0.3) active</text>
+  <text x="749.0" y="267.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">Out: logits (32, 11)</text>
+  <text x="749.0" y="286.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.4" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.9">Mixed CE Loss:</text>
+  <text x="749.0" y="304.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">lam*L(y_a) + (1-lam)*L(y_b)</text>
+  <line x1="848.0" y1="247.0" x2="876.0" y2="247.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="878.0" y="140.0" width="286.0" height="214.0" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1021.0" y="166.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#1D4ED8" text-anchor="middle">Optimization &amp; Regularization</text>
+  <text x="892.0" y="182.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1D4ED8" fill-opacity="0.92">CrossEntropyLoss</text>
+  <text x="892.0" y="200.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1D4ED8" fill-opacity="0.92">  label_smoothing = 0.05</text>
+  <text x="892.0" y="219.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1D4ED8" fill-opacity="0.92">GradScaler.scale(loss).backward()</text>
+  <text x="892.0" y="237.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1D4ED8" fill-opacity="0.92">clip_grad_norm_(max_norm = 1.0)</text>
+  <text x="892.0" y="256.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1D4ED8" fill-opacity="0.92">AdamW(lr = 2e-3, wd = 5e-2)</text>
+  <text x="892.0" y="274.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1D4ED8" fill-opacity="0.92">OneCycleLR(max_lr = 2e-3,</text>
+  <text x="892.0" y="293.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1D4ED8" fill-opacity="0.92">  epochs = 60, pct_start = 0.2)</text>
+  <text x="892.0" y="311.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.4" font-weight="500" fill="#1D4ED8" fill-opacity="0.9">Scheduler steps per batch</text>
+  <line x1="1164.0" y1="247.0" x2="1192.0" y2="247.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="1194.0" y="140.0" width="280.0" height="214.0" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1334.0" y="166.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#78350F" text-anchor="middle">Validation &amp; Checkpointing</text>
+  <text x="1208.0" y="182.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#78350F" fill-opacity="0.92">val_loader (no mix, single-crop)</text>
+  <text x="1208.0" y="200.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#78350F" fill-opacity="0.92">model.eval() + torch.no_grad()</text>
+  <text x="1208.0" y="219.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#78350F" fill-opacity="0.92">Track best_scenenet_acc</text>
+  <text x="1208.0" y="237.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.4" font-weight="500" fill="#78350F" fill-opacity="0.9">If improved: reset &amp; save</text>
+  <text x="1208.0" y="256.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#78350F" fill-opacity="0.92">  scenenet_best.pth</text>
+  <text x="1208.0" y="274.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#78350F" fill-opacity="0.92">Else: epochs_no_improve += 1</text>
+  <text x="1208.0" y="293.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#78350F" fill-opacity="0.92">Early stopping: patience = 10</text>
+  <text x="1208.0" y="311.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.4" font-weight="500" fill="#78350F" fill-opacity="0.9">Restore best weights after loop</text>
+  <path d="M 1334 354 L 1334 392 L 180 392 L 180 426" fill="none" stroke="#059669" stroke-width="2.0" marker-end="url(#arrow-green)"/>
+  <rect x="606.0" y="381.0" width="308.0" height="22.0" rx="11.0" fill="#ECFDF5" stroke="#059669" stroke-width="1"/>
+  <text x="760.0" y="395.4" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.2" font-weight="700" fill="#064E3B" text-anchor="middle">Load scenenet_best.pth (weights_only=True)</text>
+  <rect x="28" y="410" width="1464" height="164" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="46.0" y="432.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="9.8" font-weight="700" fill="#64748B" letter-spacing="0.04em">INFERENCE &amp; SUBMISSION  (extract_8x_tta_probs  —  @torch.no_grad(), model.eval(), AMP)</text>
+  <rect x="46.0" y="446.0" width="266.0" height="110.0" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="179.0" y="479.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">val_loader / test_loader</text>
+  <text x="179.0" y="495.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.4" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.9">Single-crop evaluation tensors</text>
+  <text x="179.0" y="512.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.92">is_test=False -&gt; val targets</text>
+  <text x="179.0" y="529.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.92">is_test=True  -&gt; image_ids</text>
+  <line x1="312.0" y1="501.0" x2="344.0" y2="501.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="346.0" y="446.0" width="344.0" height="110.0" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="518.0" y="472.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="700" fill="#047857" text-anchor="middle">8-View Dihedral Augmentation (D4)</text>
+  <text x="518.0" y="488.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#047857" text-anchor="middle" fill-opacity="0.92">for k in {0, 1, 2, 3}:</text>
+  <text x="518.0" y="504.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#047857" text-anchor="middle" fill-opacity="0.92">  rot = rot90(images, k, dims=[2, 3])</text>
+  <text x="518.0" y="521.0" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#047857" text-anchor="middle" fill-opacity="0.92">  flip = torch.flip(rot, dims=[3])</text>
+  <text x="518.0" y="537.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.4" font-weight="500" fill="#047857" text-anchor="middle" fill-opacity="0.9">4 rotations x 2 flips = 8 views</text>
+  <line x1="690.0" y1="501.0" x2="722.0" y2="501.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="724.0" y="446.0" width="244.0" height="110.0" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="846.0" y="479.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#1E3A8A" text-anchor="middle">Probability Averaging</text>
+  <text x="846.0" y="495.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">batch_probs += softmax(</text>
+  <text x="846.0" y="512.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">  model(view).float(), dim=1)</text>
+  <text x="846.0" y="529.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#1E3A8A" text-anchor="middle" fill-opacity="0.92">batch_probs /= 8.0</text>
+  <line x1="968.0" y1="501.0" x2="1000.0" y2="501.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="1002.0" y="446.0" width="224.0" height="110.0" rx="10" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1114.0" y="479.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="700" fill="#7C2D12" text-anchor="middle">Saved Probability Arrays</text>
+  <text x="1114.0" y="495.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#7C2D12" text-anchor="middle" fill-opacity="0.92">scenenet_val_probs.npy</text>
+  <text x="1114.0" y="512.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#7C2D12" text-anchor="middle" fill-opacity="0.92">scenenet_test_probs.npy</text>
+  <text x="1114.0" y="529.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="10.4" font-weight="500" fill="#7C2D12" text-anchor="middle" fill-opacity="0.9">(ready for ensembling)</text>
+  <line x1="1226.0" y1="501.0" x2="1258.0" y2="501.0" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="1260.0" y="446.0" width="214.0" height="110.0" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1367.0" y="479.5" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A" text-anchor="middle">submission_scenenet.csv</text>
+  <text x="1367.0" y="495.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.92">argmax(axis=1) -&gt; CLASSES</text>
+  <text x="1367.0" y="512.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.92">strip '.jpg' suffix</text>
+  <text x="1367.0" y="529.5" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" font-size="9.3" font-weight="500" fill="#0F172A" text-anchor="middle" fill-opacity="0.92">align order to test_df</text>
+  <text x="46.0" y="600.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="9.6" font-weight="400" fill="#64748B">Note: RUN_TRAINING_SCENENET defaults to False in SceneNetCode_2.py (set to True to run training, 8x TTA, and CSV export).</text>
+  <text x="1474.0" y="600.0" font-family="DejaVu Sans, Segoe UI, Arial, Helvetica, sans-serif" font-size="9.6" font-weight="400" fill="#94A3B8" text-anchor="end">Note: rand_bbox maps size[2]/size[3] as (H, W) consistently with [:, :, x1:x2, y1:y2] slicing.</text>
+</svg>

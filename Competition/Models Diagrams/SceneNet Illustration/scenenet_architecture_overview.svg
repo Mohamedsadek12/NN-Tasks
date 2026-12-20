@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="340" fill="#ffffff" />
+
+  
+  <rect x="28" y="46" width="136" height="96" rx="14" ry="14" fill="#eaeaea" stroke="#000000" stroke-width="2" />
+  <text x="96" y="84" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Input Image</text>
+  <text x="96" y="105" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">3 × 256 × 256</text>
+  <text x="96" y="122" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">(or 224 × 224)</text>
+
+  
+  <rect x="206" y="46" width="150" height="96" rx="14" ry="14" fill="#eaeaea" stroke="#000000" stroke-width="2" />
+  <text x="281" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Stem</text>
+  <text x="281" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">2× Conv 3×3 (s=2)</text>
+  <text x="281" y="112" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">BN + GELU</text>
+  <text x="281" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">32 ch | 64×64 (56×56)</text>
+
+  
+  <rect x="398" y="46" width="144" height="96" rx="14" ry="14" fill="#d4d4d4" stroke="#000000" stroke-width="2" />
+  <text x="470" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Stage 1</text>
+  <text x="470" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">2× ResBlock (s=1)</text>
+  <text x="470" y="112" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">32 ch</text>
+  <text x="470" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">64×64 (56×56)</text>
+
+  
+  <rect x="584" y="46" width="144" height="96" rx="14" ry="14" fill="#d4d4d4" stroke="#000000" stroke-width="2" />
+  <text x="656" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Stage 2</text>
+  <text x="656" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">2× ResBlock (s=2,1)</text>
+  <text x="656" y="112" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">64 ch</text>
+  <text x="656" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">32×32 (28×28)</text>
+
+  
+  <rect x="770" y="46" width="144" height="96" rx="14" ry="14" fill="#d4d4d4" stroke="#000000" stroke-width="2" />
+  <text x="842" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Stage 3</text>
+  <text x="842" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">2× ResBlock (s=2,1)</text>
+  <text x="842" y="112" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">128 ch</text>
+  <text x="842" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">16×16 (14×14)</text>
+
+  
+  <rect x="956" y="46" width="136" height="96" rx="14" ry="14" fill="#d4d4d4" stroke="#000000" stroke-width="2" />
+  <text x="1024" y="76" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Stage 4</text>
+  <text x="1024" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">2× ResBlock (s=2,1)</text>
+  <text x="1024" y="112" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">256 ch</text>
+  <text x="1024" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">8×8 (7×7)</text>
+
+  
+  <line x1="164" y1="94" x2="204" y2="94" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow)" />
+  <line x1="356" y1="94" x2="396" y2="94" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow)" />
+  <line x1="542" y1="94" x2="582" y2="94" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow)" />
+  <line x1="728" y1="94" x2="768" y2="94" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow)" />
+  <line x1="914" y1="94" x2="954" y2="94" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow)" />
+
+  
+  <line x1="1024" y1="142" x2="1024" y2="210" stroke="#000000" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+
+  
+  <rect x="760" y="212" width="332" height="86" rx="14" ry="14" fill="#d4d4d4" stroke="#000000" stroke-width="2" />
+  <text x="926" y="242" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Classifier Head</text>
+  <text x="926" y="263" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">AdaptiveAvgPool2d(1) → Flatten → Dropout(0.3)</text>
+  <text x="926" y="280" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">Linear (256 → 11)</text>
+
+  
+  <rect x="450" y="212" width="236" height="86" rx="14" ry="14" fill="#eaeaea" stroke="#000000" stroke-width="2" />
+  <text x="568" y="246" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Output Logits</text>
+  <text x="568" y="268" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222222" text-anchor="middle">11 Scene Classes</text>
+
+  
+  <line x1="760" y1="255" x2="688" y2="255" stroke="#000000" stroke-width="1.8" marker-end="url(#arrow)" />
+</svg>

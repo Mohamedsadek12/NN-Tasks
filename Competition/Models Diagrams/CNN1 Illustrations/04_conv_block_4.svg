@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 310" width="980" height="310">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="310" fill="#ffffff"/>
+  <rect x="10" y="10" width="960" height="290" rx="3" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>
+
+  <text x="490.0" y="36.0" font-family="Times New Roman, Georgia, serif" font-size="16" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">CNN1 — Convolution Block 4</text>
+  <text x="490.0" y="54.0" font-family="Times New Roman, Georgia, serif" font-size="10.8" font-weight="normal" font-style="italic" fill="#475569" text-anchor="middle">Channel expansion: 128 → 256  |  Spatial downsampling: H/8×W/8 → H/16×W/16  |  Block parameters: 295,680</text>
+
+  <rect x="160" y="76" width="660" height="168" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.0" stroke-dasharray="5,4"/>
+  <rect x="176" y="67" width="166" height="18" fill="#ffffff"/>
+  <text x="182.0" y="80.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1e293b" text-anchor="start">Conv Block 4 (Sequential)</text>
+
+  <!-- Input tensor -->
+  <polygon points="52.0,110.0 62.4,103.3 84.4,103.3 74.0,110.0" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="74.0,110.0 84.4,103.3 84.4,199.3 74.0,206.0" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="52.0" y="110.0" width="22.0" height="96.0" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="68.2" y="96.3" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="normal" font-style="italic" fill="#1e293b" text-anchor="middle">H/8×W/8</text>
+  <text x="68.0" y="226.0" font-family="Times New Roman, Georgia, serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">128 × H/8×W/8</text>
+  <text x="68.0" y="96.0" font-family="Times New Roman, Georgia, serif" font-size="10.8" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Input</text>
+
+  <line x1="88" y1="158" x2="178" y2="158" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+  <!-- Conv2d -->
+  <rect x="184" y="120" width="136" height="76" rx="3" fill="#dbeafe" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="252.0" y="146.0" font-family="Times New Roman, Georgia, serif" font-size="11" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Conv2d(128, 256)</text>
+  <text x="252.0" y="163.0" font-family="Times New Roman, Georgia, serif" font-size="9.6" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">kernel = 3×3, stride = 1</text>
+  <text x="252.0" y="178.0" font-family="Times New Roman, Georgia, serif" font-size="9.6" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">padding = 1, bias = True</text>
+  <text x="252.0" y="212.0" font-family="Times New Roman, Georgia, serif" font-size="9.3" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">295,168 params</text>
+
+  <line x1="320" y1="158" x2="358" y2="158" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- BatchNorm2d -->
+  <rect x="364" y="120" width="128" height="76" rx="3" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="428.0" y="146.0" font-family="Times New Roman, Georgia, serif" font-size="10.8" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">BatchNorm2d(256)</text>
+  <text x="428.0" y="163.0" font-family="Times New Roman, Georgia, serif" font-size="9.4" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">affine γ, β normalization</text>
+  <text x="428.0" y="178.0" font-family="Times New Roman, Georgia, serif" font-size="9.4" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">(256 channels)</text>
+  <text x="428.0" y="212.0" font-family="Times New Roman, Georgia, serif" font-size="9.3" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">512 params</text>
+
+  <line x1="492" y1="158" x2="530" y2="158" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- ReLU -->
+  <rect x="536" y="126" width="96" height="64" rx="3" fill="#ede9fe" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="584.0" y="152.0" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">ReLU</text>
+  <text x="584.0" y="168.0" font-family="Times New Roman, Georgia, serif" font-size="9.4" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">inplace = True</text>
+  <text x="584.0" y="182.0" font-family="Times New Roman, Georgia, serif" font-size="9.1" font-weight="normal" font-style="italic" fill="#475569" text-anchor="middle">f(z) = max(0, z)</text>
+  <text x="584.0" y="212.0" font-family="Times New Roman, Georgia, serif" font-size="9.3" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">0 params</text>
+
+  <line x1="632" y1="158" x2="670" y2="158" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- MaxPool2d -->
+  <rect x="676" y="120" width="124" height="76" rx="3" fill="#ccfbf1" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="738.0" y="146.0" font-family="Times New Roman, Georgia, serif" font-size="11" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">MaxPool2d(2)</text>
+  <text x="738.0" y="163.0" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">kernel = 2×2, stride = 2</text>
+  <text x="738.0" y="178.0" font-family="Times New Roman, Georgia, serif" font-size="9.4" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">halves H and W</text>
+  <text x="738.0" y="212.0" font-family="Times New Roman, Georgia, serif" font-size="9.3" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">0 params</text>
+
+  <line x1="800" y1="158" x2="870" y2="158" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+  <!-- Output tensor -->
+  <polygon points="876.0,122.0 889.0,113.6 919.0,113.6 906.0,122.0" fill="#f0fdf4" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="906.0,122.0 919.0,113.6 919.0,185.6 906.0,194.0" fill="#bbf7d0" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="876.0" y="122.0" width="30.0" height="72.0" fill="#dcfce7" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="897.5" y="106.6" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="normal" font-style="italic" fill="#1e293b" text-anchor="middle">H/16×W/16</text>
+  <text x="896.0" y="214.0" font-family="Times New Roman, Georgia, serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">256 × H/16×W/16</text>
+  <text x="896.0" y="96.0" font-family="Times New Roman, Georgia, serif" font-size="10.8" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Output</text>
+
+  <text x="490.0" y="276.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1e293b" text-anchor="middle">Figure: Internal structure of Convolution Block 4 in CNN1 (total trainable parameters: 295,680).</text>
+
+</svg>

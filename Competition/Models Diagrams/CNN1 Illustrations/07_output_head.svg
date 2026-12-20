@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="280" fill="#ffffff"/>
+  <rect x="10" y="10" width="740" height="260" rx="3" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>
+
+  <text x="380.0" y="36.0" font-family="Times New Roman, Georgia, serif" font-size="16" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">CNN1 — Classification Output Head</text>
+  <text x="380.0" y="54.0" font-family="Times New Roman, Georgia, serif" font-size="10.8" font-weight="normal" font-style="italic" fill="#475569" text-anchor="middle">Final linear layer producing unnormalized class logits (num_classes = 11)  |  1,419 trainable parameters</text>
+
+  <!-- Input vector -->
+  <rect x="92" y="98" width="34" height="92" rx="2" fill="#e0e7ff" stroke="#1e293b" stroke-width="1.15"/>
+  <text x="109.0" y="148.0" font-family="Times New Roman, Georgia, serif" font-size="10" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle" transform="rotate(-90 109 148)">128-D</text>
+  <text x="109.0" y="206.0" font-family="Times New Roman, Georgia, serif" font-size="9.6" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">(B, 128)</text>
+  <text x="109.0" y="82.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">From FC1</text>
+
+  <line x1="126" y1="144" x2="236" y2="144" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+  <!-- Linear(128, 11) -->
+  <rect x="242" y="102" width="210" height="84" rx="3" fill="#dcfce7" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="347.0" y="130.0" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Linear(128, num_classes)</text>
+  <text x="347.0" y="148.0" font-family="Times New Roman, Georgia, serif" font-size="9.6" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">W: 11 × 128  (1,408 params)</text>
+  <text x="347.0" y="164.0" font-family="Times New Roman, Georgia, serif" font-size="9.6" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">b: 11  (bias = True)</text>
+  <text x="347.0" y="202.0" font-family="Times New Roman, Georgia, serif" font-size="9.3" font-weight="normal" font-style="italic" fill="#64748b" text-anchor="middle">1,419 total params (K = 11)</text>
+
+  <line x1="452" y1="144" x2="554" y2="144" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+  <!-- Output logits -->
+  <rect x="562" y="106" width="92" height="76" rx="3" fill="#f0fdf4" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="608.0" y="134.0" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Logits z</text>
+  <text x="608.0" y="152.0" font-family="Times New Roman, Georgia, serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#334155" text-anchor="middle">shape: (B, 11)</text>
+  <text x="608.0" y="168.0" font-family="Times New Roman, Georgia, serif" font-size="8.4" font-weight="normal" font-style="italic" fill="#475569" text-anchor="middle">→ CrossEntropy / Softmax</text>
+  <text x="608.0" y="88.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#0f172a" text-anchor="middle">Output</text>
+
+  <text x="380.0" y="250.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1e293b" text-anchor="middle">Figure: Final classification layer of CNN1 mapping 128-D features to K = 11 raw class logits.</text>
+
+</svg>

@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 500" width="1280" height="500">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <style>
+      text { font-family: "Latin Modern Roman", "Computer Modern", "STIX Two Text", "Times New Roman", Georgia, serif; }
+      .mono { font-family: "Latin Modern Mono", "SFMono-Regular", Consolas, "Courier New", monospace; }
+      .title { font-size: 16.5px; font-weight: 700; fill: #0f172a; letter-spacing: 0.2px; }
+      .subtitle { font-size: 11px; fill: #475569; font-style: italic; }
+      .group-label { font-size: 11.5px; font-weight: 700; fill: #1e293b; letter-spacing: 0.3px; }
+      .block-title { font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .spec { font-size: 9.8px; fill: #334155; }
+      .param { font-size: 9.2px; fill: #64748b; font-style: italic; }
+      .caption { font-size: 11.5px; fill: #1e293b; }
+    </style>
+  </defs>
+
+  <!-- Pure paper white background -->
+  <rect x="0" y="0" width="1280" height="500" fill="#ffffff"/>
+
+  <!-- Subtle outer frame for clean figure export -->
+  <rect x="12" y="12" width="1256" height="476" rx="3" fill="none" stroke="#e2e8f0" stroke-width="0.9"/>
+
+  <!-- Figure Header -->
+  <text x="640.0" y="42" text-anchor="middle" class="title">CNN1 Architecture Diagram</text>
+  <text x="640.0" y="60" text-anchor="middle" class="subtitle">Four-stage convolutional encoder with global average pooling and two-layer MLP classifier (total parameters: 423,691)</text>
+
+  <!-- Grouping Box 1: Feature Extractor -->
+  <rect x="128" y="84" width="644" height="270" rx="4" fill="#f8fafc" fill-opacity="0.55" stroke="#475569" stroke-width="1.0" stroke-dasharray="5,4"/>
+  <rect x="142" y="75" width="212" height="17" fill="#ffffff"/>
+  <text x="148" y="87" class="group-label">Feature Extractor (self.features)</text>
+
+  <!-- Grouping Box 2: Classifier Head -->
+  <rect x="802" y="84" width="450" height="270" rx="4" fill="#fcfaf7" fill-opacity="0.65" stroke="#475569" stroke-width="1.0" stroke-dasharray="5,4"/>
+  <rect x="816" y="75" width="194" height="17" fill="#ffffff"/>
+  <text x="822" y="87" class="group-label">Classifier Head (self.classifier)</text>
+
+  <!-- Input Image -->
+  <polygon points="46.0,153.0 56.9,146.0 74.9,146.0 64.0,153.0" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="64.0,153.0 74.9,146.0 74.9,280.0 64.0,287.0" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="46.0" y="153.0" width="18.0" height="134.0" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="60.4" y="139.0" text-anchor="middle" font-size="10.5" font-style="italic" fill="#1e293b">H × W</text>
+  <text x="57.0" y="114" text-anchor="middle" class="block-title">Input</text>
+  <text x="57.0" y="302" text-anchor="middle" class="spec">3 × H × W</text>
+  <text x="57.0" y="315" text-anchor="middle" class="param">(RGB tensor)</text>
+  <line x1="80.9" y1="212" x2="146" y2="212" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <!-- Block 1 -->
+  <polygon points="152.0,156.0 165.6,147.2 187.6,147.2 174.0,156.0" fill="#eff6ff" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="174.0,156.0 187.6,147.2 187.6,275.2 174.0,284.0" fill="#bfdbfe" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="152.0" y="156.0" width="22.0" height="128.0" fill="#dbeafe" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="169.8" y="140.2" text-anchor="middle" font-size="10.5" font-style="italic" fill="#1e293b">32</text>
+  <polygon points="197.6,162.0 207.4,155.7 219.4,155.7 209.6,162.0" fill="#f0fdfa" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="209.6,162.0 219.4,155.7 219.4,271.7 209.6,278.0" fill="#99f6e4" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="197.6" y="162.0" width="12.0" height="116.0" fill="#ccfbf1" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="185.7" y="114" text-anchor="middle" class="block-title">Block 1</text>
+  <line x1="188.6" y1="212" x2="196.6" y2="212" stroke="#475569" stroke-width="0.9"/>
+  <text x="185.7" y="294" text-anchor="middle" class="spec">Conv 3×3 (3→32), p=1</text>
+  <text x="185.7" y="307" text-anchor="middle" class="spec">BatchNorm2d(32) + ReLU</text>
+  <text x="185.7" y="320" text-anchor="middle" class="spec">MaxPool2d(2) → H/2 × W/2</text>
+  <text x="185.7" y="334" text-anchor="middle" class="param">960 params</text>
+  <line x1="224.4" y1="212" x2="302.0" y2="212" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <!-- Block 2 -->
+  <polygon points="308.0,166.0 324.3,155.4 352.3,155.4 336.0,166.0" fill="#eff6ff" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="336.0,166.0 352.3,155.4 352.3,263.4 336.0,274.0" fill="#bfdbfe" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="308.0" y="166.0" width="28.0" height="108.0" fill="#dbeafe" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="330.2" y="148.4" text-anchor="middle" font-size="10.5" font-style="italic" fill="#1e293b">64</text>
+  <polygon points="362.3,172.0 374.1,164.4 386.1,164.4 374.3,172.0" fill="#f0fdfa" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="374.3,172.0 386.1,164.4 386.1,260.4 374.3,268.0" fill="#99f6e4" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="362.3" y="172.0" width="12.0" height="96.0" fill="#ccfbf1" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="347.0" y="114" text-anchor="middle" class="block-title">Block 2</text>
+  <line x1="353.3" y1="212" x2="361.3" y2="212" stroke="#475569" stroke-width="0.9"/>
+  <text x="347.0" y="294" text-anchor="middle" class="spec">Conv 3×3 (32→64), p=1</text>
+  <text x="347.0" y="307" text-anchor="middle" class="spec">BatchNorm2d(64) + ReLU</text>
+  <text x="347.0" y="320" text-anchor="middle" class="spec">MaxPool2d(2) → H/4 × W/4</text>
+  <text x="347.0" y="334" text-anchor="middle" class="param">18,624 params</text>
+  <line x1="391.1" y1="212" x2="462.0" y2="212" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <!-- Block 3 -->
+  <polygon points="468.0,176.0 485.7,164.6 521.7,164.6 504.0,176.0" fill="#eff6ff" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="504.0,176.0 521.7,164.6 521.7,252.6 504.0,264.0" fill="#bfdbfe" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="468.0" y="176.0" width="36.0" height="88.0" fill="#dbeafe" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="494.8" y="157.6" text-anchor="middle" font-size="10.5" font-style="italic" fill="#1e293b">128</text>
+  <polygon points="531.7,182.0 544.4,173.8 557.4,173.8 544.7,182.0" fill="#f0fdfa" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="544.7,182.0 557.4,173.8 557.4,249.8 544.7,258.0" fill="#99f6e4" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="531.7" y="182.0" width="13.0" height="76.0" fill="#ccfbf1" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="512.7" y="114" text-anchor="middle" class="block-title">Block 3</text>
+  <line x1="522.7" y1="212" x2="530.7" y2="212" stroke="#475569" stroke-width="0.9"/>
+  <text x="512.7" y="294" text-anchor="middle" class="spec">Conv 3×3 (64→128), p=1</text>
+  <text x="512.7" y="307" text-anchor="middle" class="spec">BatchNorm2d(128) + ReLU</text>
+  <text x="512.7" y="320" text-anchor="middle" class="spec">MaxPool2d(2) → H/8 × W/8</text>
+  <text x="512.7" y="334" text-anchor="middle" class="param">74,112 params</text>
+  <line x1="562.4" y1="212" x2="626.0" y2="212" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <!-- Block 4 -->
+  <polygon points="632.0,186.0 651.0,173.7 697.0,173.7 678.0,186.0" fill="#eff6ff" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="678.0,186.0 697.0,173.7 697.0,241.7 678.0,254.0" fill="#bfdbfe" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="632.0" y="186.0" width="46.0" height="68.0" fill="#dbeafe" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="664.5" y="166.7" text-anchor="middle" font-size="10.5" font-style="italic" fill="#1e293b">256</text>
+  <polygon points="707.0,192.0 720.7,183.1 734.7,183.1 721.0,192.0" fill="#f0fdfa" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="721.0,192.0 734.7,183.1 734.7,239.1 721.0,248.0" fill="#99f6e4" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="707.0" y="192.0" width="14.0" height="56.0" fill="#ccfbf1" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="683.4" y="114" text-anchor="middle" class="block-title">Block 4</text>
+  <line x1="698.0" y1="212" x2="706.0" y2="212" stroke="#475569" stroke-width="0.9"/>
+  <text x="683.4" y="294" text-anchor="middle" class="spec">Conv 3×3 (128→256), p=1</text>
+  <text x="683.4" y="307" text-anchor="middle" class="spec">BatchNorm2d(256) + ReLU</text>
+  <text x="683.4" y="320" text-anchor="middle" class="spec">MaxPool2d(2) → H/16 × W/16</text>
+  <text x="683.4" y="334" text-anchor="middle" class="param">295,680 params</text>
+  <line x1="739.7" y1="212" x2="818" y2="212" stroke="#1e293b" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <!-- AdaptiveAvgPool2d(1) -->
+  <polygon points="824.0,186.0 834.9,179.0 856.9,179.0 846.0,186.0" fill="#fffbeb" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="846.0,186.0 856.9,179.0 856.9,231.0 846.0,238.0" fill="#fde68a" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="824.0" y="186.0" width="22.0" height="52.0" fill="#fef3c7" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>
+  <text x="840" y="114" text-anchor="middle" class="block-title">GAP</text>
+  <text x="840" y="294" text-anchor="middle" class="spec">AdaptiveAvg</text>
+  <text x="840" y="307" text-anchor="middle" class="spec">Pool2d(1)</text>
+  <text x="840" y="320" text-anchor="middle" class="param">256 × 1 × 1</text>
+  <line x1="860.9" y1="212" x2="886" y2="212" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Flatten -->
+  <rect x="892" y="154" width="22" height="116" rx="2" fill="#fef3c7" stroke="#1e293b" stroke-width="1.1"/>
+  <text x="903.0" y="215" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a" transform="rotate(-90 903.0 215)">Flatten (256)</text>
+  <text x="903.0" y="114" text-anchor="middle" class="block-title">Flatten</text>
+  <text x="903.0" y="294" text-anchor="middle" class="spec">Vector</text>
+  <text x="903.0" y="307" text-anchor="middle" class="param">dim = 256</text>
+  <line x1="918" y1="212" x2="948" y2="212" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Linear 1 + ReLU -->
+  <rect x="954" y="166" width="78" height="92" rx="3" fill="#e0e7ff" stroke="#1e293b" stroke-width="1.1"/>
+  <text x="993.0" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Linear</text>
+  <text x="993.0" y="217" text-anchor="middle" font-size="10" fill="#1e293b">256 → 128</text>
+  <line x1="966" y1="227" x2="1020" y2="227" stroke="#64748b" stroke-width="0.8"/>
+  <text x="993.0" y="242" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">ReLU</text>
+  <text x="993.0" y="114" text-anchor="middle" class="block-title">FC1</text>
+  <text x="993.0" y="294" text-anchor="middle" class="spec">Linear(256, 128)</text>
+  <text x="993.0" y="307" text-anchor="middle" class="spec">+ ReLU(inplace)</text>
+  <text x="993.0" y="320" text-anchor="middle" class="param">32,896 params</text>
+  <line x1="1036" y1="212" x2="1062" y2="212" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Dropout -->
+  <rect x="1068" y="182" width="56" height="60" rx="3" fill="#ffe4e6" stroke="#1e293b" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <text x="1096.0" y="209" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">Dropout</text>
+  <text x="1096.0" y="224" text-anchor="middle" font-size="9.8" font-style="italic" fill="#334155">p = 0.4</text>
+  <text x="1096.0" y="114" text-anchor="middle" class="block-title">Reg.</text>
+  <text x="1096.0" y="294" text-anchor="middle" class="spec">Dropout</text>
+  <text x="1096.0" y="307" text-anchor="middle" class="param">(train only)</text>
+  <line x1="1128" y1="212" x2="1154" y2="212" stroke="#1e293b" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- Output Layer -->
+  <rect x="1160" y="174" width="72" height="76" rx="3" fill="#dcfce7" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="1196.0" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Linear</text>
+  <text x="1196.0" y="216" text-anchor="middle" font-size="10" fill="#1e293b">128 → K</text>
+  <text x="1196.0" y="232" text-anchor="middle" font-size="9.5" font-style="italic" fill="#334155">(logits)</text>
+  <text x="1196.0" y="114" text-anchor="middle" class="block-title">Output</text>
+  <text x="1196.0" y="294" text-anchor="middle" class="spec">Linear(128, 11)</text>
+  <text x="1196.0" y="307" text-anchor="middle" class="param">K = num_classes</text>
+  <text x="1196.0" y="320" text-anchor="middle" class="param">1,419 params</text>
+  <!-- Legend -->
+  <rect x="112" y="382" width="1056" height="40" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+  <rect x="132" y="395" width="14" height="14" rx="2" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+  <text x="152" y="406" font-size="10.2" fill="#1e293b">Input Tensor (3 × H × W)</text>
+  <rect x="306" y="395" width="14" height="14" rx="2" fill="#dbeafe" stroke="#1e293b" stroke-width="0.9"/>
+  <text x="326" y="406" font-size="10.2" fill="#1e293b">Conv2d (3×3, p=1) + BatchNorm2d + ReLU</text>
+  <rect x="568" y="395" width="14" height="14" rx="2" fill="#ccfbf1" stroke="#1e293b" stroke-width="0.9"/>
+  <text x="588" y="406" font-size="10.2" fill="#1e293b">MaxPool2d (2×2)</text>
+  <rect x="706" y="395" width="14" height="14" rx="2" fill="#fef3c7" stroke="#1e293b" stroke-width="0.9"/>
+  <text x="726" y="406" font-size="10.2" fill="#1e293b">AdaptiveAvgPool2d(1) / Flatten</text>
+  <rect x="902" y="395" width="14" height="14" rx="2" fill="#e0e7ff" stroke="#1e293b" stroke-width="0.9"/>
+  <text x="922" y="406" font-size="10.2" fill="#1e293b">Linear + ReLU</text>
+  <rect x="1010" y="395" width="14" height="14" rx="2" fill="#ffe4e6" stroke="#1e293b" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="1030" y="406" font-size="10.2" fill="#1e293b">Dropout</text>
+  <rect x="1086" y="395" width="14" height="14" rx="2" fill="#dcfce7" stroke="#1e293b" stroke-width="0.9"/>
+  <text x="1106" y="406" font-size="10.2" fill="#1e293b">Output Logits</text>
+  <!-- Paper-style Caption -->
+  <text x="640.0" y="456" text-anchor="middle" class="caption">
+    <tspan font-weight="700">Figure 1:</tspan> Architecture of <tspan font-style="italic">CNN1</tspan>. Each convolutional stage halves the spatial resolution (H, W) while doubling channel depth (32 → 64 → 128 → 256).
+  </text>
+  <text x="640.0" y="472" text-anchor="middle" class="param">
+    Default configuration: num_classes = 11 (K = len(CLASSES)); parameter counts computed with default PyTorch biases enabled. Total trainable parameters: 423,691.
+  </text>
+</svg>

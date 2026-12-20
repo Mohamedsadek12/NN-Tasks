@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#222222"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#666666"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="360" fill="#ffffff"/>
+  <rect x="12" y="12" width="876" height="336" rx="4" fill="none" stroke="#cccccc" stroke-width="0.9"/>
+  <text x="450.0" y="42" font-family="Times New Roman, Georgia, serif" font-size="18" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Component 1: ResidualConvStage</text>
+  <text x="450.0" y="61" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-style="italic" fill="#4a4a4a" text-anchor="middle">Hybrid CNN Building Block — Pre-Transformer Downsampling Stage</text>
+  <text x="48" y="192" font-family="Times New Roman, Georgia, serif" font-size="13" font-weight="bold" font-style="italic" fill="#1a1a1a" text-anchor="middle">x</text>
+  <text x="48" y="208" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">(B, C_in, H, W)</text>
+  <line x1="62" y1="188" x2="96" y2="188" stroke="#222222" stroke-width="1.25"/>
+  <circle cx="96" cy="188" r="2.5" fill="#222222"/>
+  <line x1="96" y1="188" x2="96" y2="128" stroke="#222222" stroke-width="1.25"/>
+  <line x1="96" y1="128" x2="126" y2="128" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <text x="115" y="114" font-family="Times New Roman, Georgia, serif" font-size="10" font-weight="bold" font-style="normal" fill="#3b5b7a" text-anchor="start">Main Branch</text>
+  <rect x="128" y="96" width="102" height="64" rx="3" fill="#e8f0f7" stroke="#3b5b7a" stroke-width="1.15"/>
+  <text x="179.0" y="116.5" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">Conv2d 3×3</text>
+  <text x="179.0" y="131.5" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#333333" text-anchor="middle">s = stride, p = 1</text>
+  <text x="179.0" y="146.5" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">bias = False</text>
+  <line x1="230" y1="128" x2="250" y2="128" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="252" y="102" width="82" height="52" rx="3" fill="#f0f4f8" stroke="#3b5b7a" stroke-width="1.15"/>
+  <text x="293.0" y="124.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">BatchNorm2d</text>
+  <text x="293.0" y="139.0" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">C_out</text>
+  <line x1="334" y1="128" x2="354" y2="128" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="356" y="106" width="62" height="44" rx="3" fill="#fdf8ec" stroke="#8a6d3b" stroke-width="1.15"/>
+  <text x="387.0" y="131.5" font-family="Times New Roman, Georgia, serif" font-size="11" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">GELU</text>
+  <line x1="418" y1="128" x2="438" y2="128" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="440" y="96" width="102" height="64" rx="3" fill="#e8f0f7" stroke="#3b5b7a" stroke-width="1.15"/>
+  <text x="491.0" y="116.5" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">Conv2d 3×3</text>
+  <text x="491.0" y="131.5" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#333333" text-anchor="middle">s = 1, p = 1</text>
+  <text x="491.0" y="146.5" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">bias = False</text>
+  <line x1="542" y1="128" x2="562" y2="128" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="564" y="102" width="82" height="52" rx="3" fill="#f0f4f8" stroke="#3b5b7a" stroke-width="1.15"/>
+  <text x="605.0" y="124.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">BatchNorm2d</text>
+  <text x="605.0" y="139.0" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">C_out</text>
+  <line x1="646" y1="128" x2="682" y2="128" stroke="#222222" stroke-width="1.25"/>
+  <line x1="682" y1="128" x2="682" y2="173" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <line x1="96" y1="188" x2="96" y2="252" stroke="#222222" stroke-width="1.25"/>
+  <line x1="96" y1="252" x2="240" y2="252" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <text x="115" y="242" font-family="Times New Roman, Georgia, serif" font-size="10" font-weight="bold" font-style="normal" fill="#555555" text-anchor="start">Shortcut Branch</text>
+  <rect x="242" y="222" width="118" height="60" rx="3" fill="#f2f2f2" stroke="#555555" stroke-width="1.15"/>
+  <text x="301.0" y="240.5" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">Conv2d 1×1</text>
+  <text x="301.0" y="255.5" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#333333" text-anchor="middle">s = stride, p = 0</text>
+  <text x="301.0" y="270.5" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">bias = False</text>
+  <line x1="360" y1="252" x2="404" y2="252" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="406" y="226" width="96" height="52" rx="3" fill="#f2f2f2" stroke="#555555" stroke-width="1.15"/>
+  <text x="454.0" y="248.0" font-family="Times New Roman, Georgia, serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">BatchNorm2d</text>
+  <text x="454.0" y="263.0" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">C_out</text>
+  <line x1="502" y1="252" x2="682" y2="252" stroke="#222222" stroke-width="1.25"/>
+  <line x1="682" y1="252" x2="682" y2="203" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <circle cx="682" cy="188" r="14" fill="#ffffff" stroke="#222222" stroke-width="1.25"/>
+  <text x="682" y="193" font-family="Times New Roman, Georgia, serif" font-size="16" font-weight="bold" fill="#1a1a1a" text-anchor="middle">+</text>
+  <line x1="696" y1="188" x2="720" y2="188" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <rect x="722" y="162" width="66" height="52" rx="3" fill="#fdf8ec" stroke="#8a6d3b" stroke-width="1.15"/>
+  <text x="755.0" y="191.5" font-family="Times New Roman, Georgia, serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1a1a1a" text-anchor="middle">GELU</text>
+  <line x1="788" y1="188" x2="816" y2="188" stroke="#222222" stroke-width="1.25" marker-end="url(#arrow)"/>
+  <text x="846" y="184" font-family="Times New Roman, Georgia, serif" font-size="13" font-weight="bold" font-style="italic" fill="#1a1a1a" text-anchor="middle">y</text>
+  <text x="846" y="200" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">(B, C_out,</text>
+  <text x="846" y="212" font-family="Times New Roman, Georgia, serif" font-size="9" font-weight="normal" font-style="normal" fill="#555555" text-anchor="middle">H/s, W/s)</text>
+  <rect x="34" y="302" width="832" height="32" rx="3" fill="#f7f7f7" stroke="#cccccc" stroke-width="0.8"/>
+  <text x="450" y="322" font-family="Times New Roman, Georgia, serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#444444" text-anchor="middle">y = GELU( conv(x) + shortcut(x) )   ·   Conv weights: Kaiming Normal (fan_out, relu)   ·   Default stride s = 2 halves spatial resolution</text>
+</svg>

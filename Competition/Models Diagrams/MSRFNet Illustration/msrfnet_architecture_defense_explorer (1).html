@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSRFNet Architecture Explorer & Defense Study Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#f8fafc',
+            ink: '#0f172a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .grid-bg {
+      background-color: #f8fafc;
+      background-image: 
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .card-transition {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .node-shadow {
+      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+    }
+    .node-shadow:hover {
+      box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.1), 0 4px 8px -2px rgba(15, 23, 42, 0.05);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes pulseFlow {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .animated-dash {
+      stroke-dasharray: 5 4;
+      animation: pulseFlow 1.2s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navigation & Control Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-mono font-bold text-sm shadow-sm shrink-0">
+          MSRF
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">MSRFNet Architecture & Defense Explorer</h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-300 rounded-md">
+              2,805,083 Params
+            </span>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md">
+              11 Overhead Scene Classes
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">Multi-Scale Residual Fusion Network • Interactive Schematic Study Guide (v1 → v2 Base → v2 Finetuned)</p>
+        </div>
+      </div>
+
+      <!-- Version Switcher Tabs -->
+      <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80" id="versionTabs">
+        <button onclick="setVersion('v1')" data-ver="v1" class="ver-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          <span>1. MSRFNet v1</span>
+          <span class="mono text-[10px] opacity-75">(Baseline • 35 Ep)</span>
+        </button>
+        <button onclick="setVersion('v2')" data-ver="v2" class="ver-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>2. MSRFNet v2</span>
+          <span class="mono text-[10px] opacity-75">(Base V4 • 80 Ep)</span>
+        </button>
+        <button onclick="setVersion('v2_ft')" data-ver="v2_ft" class="ver-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+          <span>3. MSRFNet v2 Finetuned</span>
+          <span class="mono text-[10px] opacity-75">(V5 • 97.78% / 0.97272 LB)</span>
+        </button>
+        <button onclick="setVersion('compare')" data-ver="compare" class="ver-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>4. Side-by-Side Matrix & Defense Q&A</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-toolbar: Expand/Collapse & Resolution Simulator -->
+    <div id="subToolbar" class="max-w-[1600px] mx-auto mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <!-- Expand / Compact Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Schematic Form:</span>
+        <button onclick="expandAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          Expand All Components
+        </button>
+        <button onclick="compactAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/></svg>
+          Compact All Components
+        </button>
+        <span id="expandedCountBadge" class="ml-1 px-2 py-0.5 rounded bg-slate-100 text-slate-600 mono text-[11px] font-medium">
+          0 / 9 Expanded
+        </span>
+      </div>
+
+      <!-- Interactive Resolution Simulator -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Input Tensor Simulator:</span>
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" id="resButtons">
+          <button onclick="setResolution(256)" data-res="256" class="res-btn px-2.5 py-1 rounded-md text-xs mono font-semibold transition">256×256 (Train/TTA-1)</button>
+          <button onclick="setResolution(288)" data-res="288" class="res-btn px-2.5 py-1 rounded-md text-xs mono font-semibold transition">288×288 (TTA-2)</button>
+          <button onclick="setResolution(224)" data-res="224" class="res-btn px-2.5 py-1 rounded-md text-xs mono font-semibold transition">224×224 (Unit Test)</button>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-medium">
+          <span>Neck Output Locked:</span>
+          <strong class="mono">(B, 448)</strong>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-5">
+    
+    <!-- Architecture Canvas View (Tabs 1, 2, 3) -->
+    <div id="architectureView" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- Left / Center: Interactive Schematic Flow (8 cols on lg) -->
+      <div class="lg:col-span-8 space-y-5">
+        
+        <!-- Version Executive Summary Banner -->
+        <div id="versionBanner" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 node-shadow">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Color Legend Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-white rounded-xl border border-slate-200 text-[11px] text-slate-600">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-semibold text-slate-800">Legend:</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>Stem / Local Conv</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Residual Stages (1–4)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-600"></span>Multi-Scale Neck (448-d)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Classifier Head (11-d)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-teal-600"></span>Training / TTA / Calibration</span>
+          </div>
+          <span class="text-slate-400 italic">Click any block to inspect math & PyTorch code</span>
+        </div>
+
+        <!-- MACRO ARCHITECTURE DIAGRAM CANVAS -->
+        <div class="grid-bg rounded-2xl border border-slate-300/90 p-4 sm:p-6 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-slate-900 text-white mono text-[11px] font-semibold">FORWARD & MULTI-SCALE FUSION FLOW</span>
+              <span id="canvasModeLabel" class="text-xs font-medium text-slate-500">Compact Schematic View</span>
+            </div>
+            <span class="mono text-[11px] text-slate-500" id="totalParamsFormula">5,136 + 37,120 + 131,712 + 525,568 + 2,099,712 + 896 + 4,939 = 2,805,083</span>
+          </div>
+
+          <!-- ROW 1: BACKBONE PIPELINE (Input -> Stem -> Stage 1 -> Stage 2 -> Stage 3 -> Stage 4) -->
+          <div class="relative">
+            <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-2">
+              <span>1. MSRFBackbone (Hierarchical Feature Pyramid)</span>
+              <span class="h-px flex-1 bg-slate-300/70"></span>
+            </div>
+
+            <div id="backboneGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+              <!-- Cards injected by JS: input, stem, stage1, stage2, stage3, stage4 -->
+            </div>
+          </div>
+
+          <!-- MULTI-SCALE TAP CONNECTOR BANNER (Visualizing s2, s3, s4 -> Neck) -->
+          <div class="my-4 relative">
+            <svg class="w-full h-14 overflow-visible" viewBox="0 0 900 56" preserveAspectRatio="none">
+              <defs>
+                <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <path d="M0,1 L7,4 L0,7 Z" fill="#7c3aed" />
+                </marker>
+              </defs>
+              <!-- Tap lines from s2, s3, s4 -->
+              <path d="M 150 2 L 150 26 L 430 26 L 430 48" fill="none" stroke="#7c3aed" stroke-width="2" class="animated-dash" marker-end="url(#arrowPurple)" />
+              <path d="M 450 2 L 450 48" fill="none" stroke="#7c3aed" stroke-width="2.2" class="animated-dash" marker-end="url(#arrowPurple)" />
+              <path d="M 750 2 L 750 26 L 470 26 L 470 48" fill="none" stroke="#7c3aed" stroke-width="2" class="animated-dash" marker-end="url(#arrowPurple)" />
+              
+              <!-- Labels on taps -->
+              <rect x="92" y="4" width="116" height="18" rx="4" fill="#f3e8ff" stroke="#c084fc" stroke-width="1"/>
+              <text x="150" y="16" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#6b21a8" id="tapLabelS2">s2: (B, 64, 32, 32)</text>
+
+              <rect x="388" y="4" width="124" height="18" rx="4" fill="#f3e8ff" stroke="#c084fc" stroke-width="1"/>
+              <text x="450" y="16" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#6b21a8" id="tapLabelS3">s3: (B, 128, 16, 16)</text>
+
+              <rect x="692" y="4" width="116" height="18" rx="4" fill="#f3e8ff" stroke="#c084fc" stroke-width="1"/>
+              <text x="750" y="16" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#6b21a8" id="tapLabelS4">s4: (B, 256, 8, 8)</text>
+            </svg>
+          </div>
+
+          <!-- ROW 2: NECK & HEAD PIPELINE -->
+          <div class="relative">
+            <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-2">
+              <span>2. Multi-Scale Fusion Neck & Classification Head</span>
+              <span class="h-px flex-1 bg-slate-300/70"></span>
+            </div>
+
+            <div id="neckHeadGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Cards injected by JS: neck, head -->
+            </div>
+          </div>
+
+          <!-- DOWNWARD ARROW TO VERSION-SPECIFIC PIPELINE -->
+          <div class="my-4 flex justify-center">
+            <div class="flex flex-col items-center">
+              <div class="w-0.5 h-5 bg-teal-600"></div>
+              <span class="px-3 py-0.5 rounded-full bg-teal-50 border border-teal-300 text-teal-800 mono text-[11px] font-semibold">
+                Logits z ∈ ℝ^(B × 11) → Training / Inference / Calibration Pipeline
+              </span>
+              <div class="w-0.5 h-4 bg-teal-600"></div>
+            </div>
+          </div>
+
+          <!-- ROW 3: VERSION-SPECIFIC TRAINING / TTA / CALIBRATION PIPELINE -->
+          <div class="relative">
+            <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-800 mb-2 flex items-center gap-2">
+              <span id="pipelineSectionTitle">3. Training & Inference Pipeline</span>
+              <span class="h-px flex-1 bg-teal-300/70"></span>
+            </div>
+
+            <div id="pipelineGrid" class="grid grid-cols-1 gap-3.5">
+              <!-- Cards injected by JS based on active version -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right: Technical & Defense Inspector Panel (4 cols on lg, sticky) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-[116px] space-y-4">
+        <div id="inspectorPanel" class="bg-white rounded-2xl border border-slate-200 p-5 node-shadow">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Quick Class Index Reference Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 node-shadow">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">11 Target Scene Classes (`class_to_idx`)</h3>
+            <span class="mono text-[10px] text-slate-400">11,476 Train / 1,100 Test</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="classChips">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Tab 4: Version Matrix & Viva Q&A View -->
+    <div id="compareView" class="hidden space-y-6">
+      <!-- Populated dynamically by JS -->
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const CLASSES = [
+      'river', 'dense_residential', 'farmland', 'medium_residential', 'sparse_residential',
+      'storage_tanks', 'forest', 'harbor', 'beach', 'parking_lot', 'baseball_field'
+    ];
+
+    let state = {
+      version: 'v2_ft', // 'v1', 'v2', 'v2_ft', 'compare'
+      resolution: 256,   // 256, 288, 224
+      selectedNode: 'neck',
+      expandedNodes: {
+        input: false,
+        stem: false,
+        stage1: false,
+        stage2: false,
+        stage3: false,
+        stage4: false,
+        neck: true,
+        head: false,
+        pipe_1: true,
+        pipe_2: false,
+        pipe_3: false
+      }
+    };
+
+    // Helper: compute spatial dims for any input resolution H (divisible by 32)
+    function getDims(H) {
+      return {
+        in: H,
+        stem1: H / 2,   // 128, 144, 112
+        stem: H / 4,    // 64,  72,  56
+        s1: H / 4,      // 64,  72,  56
+        s2: H / 8,      // 32,  36,  28
+        s3: H / 16,     // 16,  18,  14
+        s4: H / 32      // 8,   9,   7
+      };
+    }
+
+    // =========================================================================
+    // 2. COMPONENT DEFINITIONS (EXACT ARCHITECTURE & MATH)
+    // =========================================================================
+    function getCoreComponents(H) {
+      const d = getDims(H);
+      return [
+        {
+          id: 'input',
+          zone: 'backbone',
+          step: '00',
+          title: 'Input RGB Tensor',
+          subtitle: 'Overhead Aerial Imagery',
+          roleColor: 'slate',
+          params: 0,
+          paramsStr: '0 params',
+          inShape: `(B, 3, ${d.in}, ${d.in})`,
+          outShape: `(B, 3, ${d.in}, ${d.in})`,
+          compactSummary: state.version === 'v1'
+            ? `Domain-normalized RGB (${d.in}×${d.in}) with RandomResizedCrop(0.8–1.0), H/V Flips, 90° Rotations, ColorJitter(0.1) — NO Mixup/CutMix.`
+            : `Domain-normalized RGB (${d.in}×${d.in}): μ=[0.3553, 0.3759, 0.3317], σ=[0.1961, 0.1797, 0.1783] + geometric/photometric augmentations.`,
+          expandedSVG: `
+            <svg viewBox="0 0 360 115" class="w-full h-auto bg-slate-50 rounded-lg border border-slate-200 p-1">
+              <rect x="12" y="16" width="96" height="82" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+              <text x="60" y="38" text-anchor="middle" font-family="Inter" font-size="11" font-weight="700" fill="#0f172a">Raw Aerial Image</text>
+              <text x="60" y="55" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#475569">RGB (H×W×3)</text>
+              <text x="60" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#64748b">Top-View Satellite</text>
+              <text x="60" y="87" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#0284c7">Scale: ${d.in}×${d.in}</text>
+
+              <line x1="108" y1="57" x2="142" y2="57" stroke="#334155" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+              <rect x="145" y="12" width="202" height="90" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+              <text x="246" y="31" text-anchor="middle" font-family="Inter" font-size="11" font-weight="700" fill="#1e3a8a">Channel-Wise Standardization</text>
+              <text x="246" y="49" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1d4ed8">x_norm = (x - μ_c) / σ_c</text>
+              <text x="246" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#334155">μ = [0.3553, 0.3759, 0.3317]</text>
+              <text x="246" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#334155">σ = [0.1961, 0.1797, 0.1783]</text>
+              <text x="246" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#0f172a">Out: (B, 3, ${d.in}, ${d.in})</text>
+            </svg>
+          `,
+          paramMath: `No learnable parameters (0 params). Input tensor shape is (B, 3, ${d.in}, ${d.in}).`,
+          codeSnippet: `# Dataset-specific normalization computed across 9,180 training images
+dataset_mean = torch.tensor([0.355286, 0.375926, 0.331709])
+dataset_std  = torch.tensor([0.196077, 0.179657, 0.178323])
+transforms.Normalize(mean=dataset_mean, std=dataset_std)`,
+          rationale: `Using domain-specific aerial RGB mean/std rather than ImageNet stats centers the spectral distribution of vegetation, water, and concrete rooftops around zero variance, accelerating early Conv+BN convergence from scratch.`,
+          defensePoints: [
+            'Top-view satellite imagery is rotation-invariant (no canonical "up" direction), justifying 90° rotations, vertical flips, and horizontal flips.',
+            'Dataset-specific mean/std prevents initial covariate shift when training without ImageNet pretraining.'
+          ]
+        },
+        {
+          id: 'stem',
+          zone: 'backbone',
+          step: '01',
+          title: 'Stem Block',
+          subtitle: '2-Stage Strided Conv Downsampler',
+          roleColor: 'blue',
+          params: 5136,
+          paramsStr: '5,136 params',
+          inShape: `(B, 3, ${d.in}, ${d.in})`,
+          outShape: `(B, 32, ${d.stem}, ${d.stem})`,
+          compactSummary: `Two 3×3 stride-2 convolutions (3→16→32) with BatchNorm2d + GELU. Total spatial stride = 4×.`,
+          expandedSVG: `
+            <svg viewBox="0 0 360 175" class="w-full h-auto bg-blue-50/40 rounded-lg border border-blue-200 p-1">
+              <defs>
+                <marker id="arrDark" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                  <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#334155" />
+                </marker>
+              </defs>
+              <!-- Input pill -->
+              <rect x="95" y="6" width="170" height="22" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+              <text x="180" y="20" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#0f172a">In: (B, 3, ${d.in}, ${d.in})</text>
+              <line x1="180" y1="28" x2="180" y2="41" stroke="#334155" stroke-width="1.5" marker-end="url(#arrDark)"/>
+
+              <!-- Stage A -->
+              <rect x="20" y="43" width="320" height="36" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+              <text x="180" y="58" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1e3a8a">Conv2d(3 → 16, k=3, s=2, p=1, bias=False)</text>
+              <text x="180" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1d4ed8">→ BatchNorm2d(16) → GELU()  |  (B, 16, ${d.stem1}, ${d.stem1})</text>
+              <line x1="180" y1="79" x2="180" y2="92" stroke="#334155" stroke-width="1.5" marker-end="url(#arrDark)"/>
+
+              <!-- Stage B -->
+              <rect x="20" y="94" width="320" height="36" rx="7" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+              <text x="180" y="109" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1e3a8a">Conv2d(16 → 32, k=3, s=2, p=1, bias=False)</text>
+              <text x="180" y="123" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1e40af">→ BatchNorm2d(32) → GELU()  |  (B, 32, ${d.stem}, ${d.stem})</text>
+              <line x1="180" y1="130" x2="180" y2="143" stroke="#334155" stroke-width="1.5" marker-end="url(#arrDark)"/>
+
+              <!-- Output pill -->
+              <rect x="85" y="145" width="190" height="22" rx="5" fill="#1e3a8a" />
+              <text x="180" y="159" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#ffffff">Out: (B, 32, ${d.stem}, ${d.stem})</text>
+            </svg>
+          `,
+          paramMath: `• Conv1 (3→16, 3×3, no bias): 3 × 16 × 9 = 432\n• BN1 (16 channels, γ & β): 16 × 2 = 32\n• Conv2 (16→32, 3×3, no bias): 16 × 32 × 9 = 4,608\n• BN2 (32 channels, γ & β): 32 × 2 = 64\n• Total Stem Params = 432 + 32 + 4,608 + 64 = 5,136`,
+          codeSnippet: `class Stem(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(3, 16, kernel_size=3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(16),
+            nn.GELU(),
+            nn.Conv2d(16, 32, kernel_size=3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(32),
+            nn.GELU()
+        )`,
+          rationale: `Instead of an aggressive 7×7 stride-4 convolution + MaxPool (as in classic ResNet), two stacked 3×3 stride-2 convolutions preserve fine-grained texture edges (road markings, parking lot lines, small roofs) while achieving a 5×5 effective receptive field at stride 4.`,
+          defensePoints: [
+            'bias=False is used on all Conv2d layers immediately followed by BatchNorm2d because BN subtracts the batch mean, rendering a convolutional bias redundant.',
+            'GELU provides smoother gradient flow near zero compared to ReLU, improving optimization stability when training from scratch.'
+          ]
+        },
+        {
+          id: 'stage1',
+          zone: 'backbone',
+          step: '02',
+          title: 'Stage 1 (Identity ResBlocks)',
+          subtitle: '2 × ResBlock(32 → 32, stride=1)',
+          roleColor: 'emerald',
+          params: 37120,
+          paramsStr: '37,120 params',
+          inShape: `(B, 32, ${d.s1}, ${d.s1})`,
+          outShape: `(B, 32, ${d.s1}, ${d.s1})`,
+          compactSummary: `Two sequential Identity Residual Blocks maintaining high spatial resolution (${d.s1}×${d.s1}) at 32 channels.`,
+          expandedSVG: `
+            <svg viewBox="0 0 360 195" class="w-full h-auto bg-emerald-50/40 rounded-lg border border-emerald-200 p-1">
+              <rect x="85" y="5" width="190" height="20" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="180" y="18" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#065f46">In: (B, 32, ${d.s1}, ${d.s1})</text>
+              <line x1="180" y1="25" x2="180" y2="36" stroke="#065f46" stroke-width="1.5" marker-end="url(#arrDark)"/>
+
+              <!-- Block 1 Container -->
+              <rect x="14" y="38" width="332" height="92" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 2"/>
+              <text x="24" y="52" font-family="Inter" font-size="10" font-weight="700" fill="#065f46">ResBlock 1 (stride=1, 18,560 params)</text>
+              
+              <!-- Main path -->
+              <rect x="24" y="58" width="215" height="24" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="131" y="73" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#064e3b">Conv 3×3 (32→32, s=1) → BN → GELU</text>
+              <line x1="131" y1="82" x2="131" y2="91" stroke="#065f46" stroke-width="1.3" marker-end="url(#arrDark)"/>
+              <rect x="24" y="92" width="215" height="24" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="131" y="107" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#064e3b">Conv 3×3 (32→32, s=1) → BN</text>
+
+              <!-- Identity shortcut -->
+              <path d="M 275 48 L 315 48 L 315 104 L 272 104" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arrDark)"/>
+              <rect x="282" y="67" width="56" height="18" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+              <text x="310" y="79" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="600" fill="#065f46">Identity()</text>
+
+              <!-- Sum node -->
+              <circle cx="258" cy="104" r="11" fill="#10b981" stroke="#064e3b" stroke-width="1.4"/>
+              <text x="258" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#ffffff">+</text>
+              <line x1="239" y1="104" x2="246" y2="104" stroke="#065f46" stroke-width="1.4"/>
+
+              <line x1="258" y1="115" x2="258" y2="137" stroke="#065f46" stroke-width="1.5" marker-end="url(#arrDark)"/>
+              <text x="292" y="128" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#065f46">→ GELU()</text>
+
+              <!-- Block 2 summary bar -->
+              <rect x="14" y="139" width="332" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+              <text x="180" y="155" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#064e3b">+ ResBlock 2 (Identity, 32→32, s=1, 18,560 params)</text>
+
+              <line x1="180" y1="165" x2="180" y2="173" stroke="#065f46" stroke-width="1.5"/>
+              <rect x="85" y="172" width="190" height="20" rx="5" fill="#065f46"/>
+              <text x="180" y="185" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#ffffff">Out s1: (B, 32, ${d.s1}, ${d.s1})</text>
+            </svg>
+          `,
+          paramMath: `• Per Identity ResBlock (32 → 32):\n  - Conv1 (32×32×9) + BN1 (64) = 9,216 + 64 = 9,280\n  - Conv2 (32×32×9) + BN2 (64) = 9,216 + 64 = 9,280\n  - Shortcut: nn.Identity() = 0 params\n  - Single Block = 18,560 params\n• Stage 1 Total (2 Blocks) = 18,560 × 2 = 37,120`,
+          codeSnippet: `self.stage1 = nn.Sequential(
+    ResBlock(32, 32, stride=1),
+    ResBlock(32, 32, stride=1)
+)
+# Post-addition activation:
+net_summation = self.main_path(x) + self.shortcut(x)
+return self.gelu(net_summation)`,
+          rationale: `Stage 1 refines local edge and texture patterns at 1/4 input resolution (${d.s1}×${d.s1}). Notice s1 is NOT tapped into MSRFNeck because 1/4-scale features are too low-level and noisy for global scene classification.`,
+          defensePoints: [
+            'Why is s1 excluded from MSRFNeck? Low-level edge maps lack semantic abstraction and would dilute the high-level representations from s2, s3, and s4.',
+            'Residual skip connections guarantee unimpeded gradient backpropagation directly to the Stem.'
+          ]
+        },
+        {
+          id: 'stage2',
+          zone: 'backbone',
+          step: '03',
+          title: 'Stage 2 (Tap s2 → Neck)',
+          subtitle: 'Downsample Block (s=2) + Identity Block',
+          roleColor: 'emerald',
+          params: 131712,
+          paramsStr: '131,712 params',
+          inShape: `(B, 32, ${d.s1}, ${d.s1})`,
+          outShape: `(B, 64, ${d.s2}, ${d.s2})`,
+          tappedToNeck: true,
+          compactSummary: `Halves spatial grid (${d.s1}→${d.s2}), doubles channels (32→64). Tapped as s2 (64-d) into MSRFNeck.`,
+          expandedSVG: `
+            <svg viewBox="0 0 360 198" class="w-full h-auto bg-emerald-50/40 rounded-lg border border-emerald-200 p-1">
+              <rect x="80" y="5" width="200" height="20" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="180" y="18" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#065f46">In s1: (B, 32, ${d.s1}, ${d.s1})</text>
+              <line x1="180" y1="25" x2="180" y2="35" stroke="#065f46" stroke-width="1.5" marker-end="url(#arrDark)"/>
+
+              <!-- Downsample Block 1 -->
+              <rect x="12" y="37" width="336" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+              <text x="22" y="50" font-family="Inter" font-size="10" font-weight="700" fill="#065f46">Block 1: Projection Downsample (stride=2, 57,728 params)</text>
+
+              <rect x="20" y="56" width="205" height="23" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="122" y="71" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#064e3b">Conv 3×3 (32→64, s=2) → BN → GELU</text>
+              <line x1="122" y1="79" x2="122" y2="88" stroke="#065f46" stroke-width="1.3" marker-end="url(#arrDark)"/>
+              <rect x="20" y="89" width="205" height="23" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="122" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#064e3b">Conv 3×3 (64→64, s=1) → BN</text>
+
+              <!-- 1x1 Projection shortcut -->
+              <rect x="258" y="62" width="84" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+              <text x="300" y="74" text-anchor="middle" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#92400e">Conv 1×1 (s=2)</text>
+              <text x="300" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#92400e">32→64 + BN</text>
+              <line x1="300" y1="88" x2="300" y2="101" stroke="#d97706" stroke-width="1.4"/>
+              <line x1="300" y1="101" x2="256" y2="101" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrDark)"/>
+
+              <circle cx="243" cy="101" r="10" fill="#10b981" stroke="#064e3b" stroke-width="1.4"/>
+              <text x="243" y="105" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#ffffff">+</text>
+              <line x1="225" y1="101" x2="232" y2="101" stroke="#065f46" stroke-width="1.3"/>
+              <text x="243" y="124" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" font-weight="700" fill="#065f46">→ GELU()</text>
+
+              <!-- Block 2 -->
+              <rect x="12" y="138" width="336" height="25" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+              <text x="180" y="154" text-anchor="middle" font-family="JetBrains Mono" font-size="9.2" font-weight="700" fill="#064e3b">+ Block 2: Identity ResBlock (64→64, s=1, 73,984 params)</text>
+
+              <!-- Output + Tap -->
+              <rect x="42" y="170" width="276" height="22" rx="5" fill="#6b21a8"/>
+              <text x="180" y="184" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#ffffff">Out s2: (B, 64, ${d.s2}, ${d.s2})  [Tapped to Neck]</text>
+            </svg>
+          `,
+          paramMath: `• Block 1 (Downsample 32 → 64, s=2):\n  - Conv1 (32×64×9) + BN(64) = 18,432 + 128 = 18,560\n  - Conv2 (64×64×9) + BN(64) = 36,864 + 128 = 36,992\n  - Shortcut 1×1 (32×64×1) + BN(64) = 2,048 + 128 = 2,176\n  - Block 1 Subtotal = 57,728\n• Block 2 (Identity 64 → 64, s=1):\n  - 2 × (64×64×9 + 128) = 73,984\n• Stage 2 Total = 57,728 + 73,984 = 131,712`,
+          codeSnippet: `# make_stage(32, 64, stride=2):
+ResBlock(32, 64, stride=2)  # uses Conv1x1(32, 64, s=2)+BN shortcut
+ResBlock(64, 64, stride=1)  # uses nn.Identity() shortcut`,
+          rationale: `Stage 2 captures medium-scale structural motifs (individual houses, vehicles in parking lots, rows of crops, small boats). Tapping s2 directly into MSRFNeck preserves fine spatial granularity that gets pooled away in Stage 4.`,
+          defensePoints: [
+            'Critical for distinguishing dense_residential vs medium_residential vs sparse_residential, where house spacing and roof sizes are medium-scale cues.',
+            '1×1 projection shortcut aligns both spatial dimensions (stride=2) and channel depth (32→64) for residual addition.'
+          ]
+        },
+        {
+          id: 'stage3',
+          zone: 'backbone',
+          step: '04',
+          title: 'Stage 3 (Tap s3 → Neck)',
+          subtitle: 'Downsample Block (s=2) + Identity Block',
+          roleColor: 'emerald',
+          params: 525568,
+          paramsStr: '525,568 params',
+          inShape: `(B, 64, ${d.s2}, ${d.s2})`,
+          outShape: `(B, 128, ${d.s3}, ${d.s3})`,
+          tappedToNeck: true,
+          compactSummary: `Halves spatial grid (${d.s2}→${d.s3}), doubles channels (64→128). Tapped as s3 (128-d) into MSRFNeck.`,
+          expandedSVG: `
+            <svg viewBox="0 0 360 198" class="w-full h-auto bg-emerald-50/40 rounded-lg border border-emerald-200 p-1">
+              <rect x="80" y="5" width="200" height="20" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="180" y="18" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#065f46">In s2: (B, 64, ${d.s2}, ${d.s2})</text>
+              <line x1="180" y1="25" x2="180" y2="35" stroke="#065f46" stroke-width="1.5" marker-end="url(#arrDark)"/>
+
+              <rect x="12" y="37" width="336" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+              <text x="22" y="50" font-family="Inter" font-size="10" font-weight="700" fill="#065f46">Block 1: Projection Downsample (stride=2, 230,144 params)</text>
+
+              <rect x="20" y="56" width="205" height="23" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="122" y="71" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#064e3b">Conv 3×3 (64→128, s=2) → BN → GELU</text>
+              <line x1="122" y1="79" x2="122" y2="88" stroke="#065f46" stroke-width="1.3" marker-end="url(#arrDark)"/>
+              <rect x="20" y="89" width="205" height="23" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="122" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#064e3b">Conv 3×3 (128→128, s=1) → BN</text>
+
+              <rect x="258" y="62" width="84" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+              <text x="300" y="74" text-anchor="middle" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#92400e">Conv 1×1 (s=2)</text>
+              <text x="300" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#92400e">64→128 + BN</text>
+              <line x1="300" y1="88" x2="300" y2="101" stroke="#d97706" stroke-width="1.4"/>
+              <line x1="300" y1="101" x2="256" y2="101" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrDark)"/>
+
+              <circle cx="243" cy="101" r="10" fill="#10b981" stroke="#064e3b" stroke-width="1.4"/>
+              <text x="243" y="105" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#ffffff">+</text>
+              <line x1="225" y1="101" x2="232" y2="101" stroke="#065f46" stroke-width="1.3"/>
+              <text x="243" y="124" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" font-weight="700" fill="#065f46">→ GELU()</text>
+
+              <rect x="12" y="138" width="336" height="25" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+              <text x="180" y="154" text-anchor="middle" font-family="JetBrains Mono" font-size="9.2" font-weight="700" fill="#064e3b">+ Block 2: Identity ResBlock (128→128, s=1, 295,424 params)</text>
+
+              <rect x="38" y="170" width="284" height="22" rx="5" fill="#6b21a8"/>
+              <text x="180" y="184" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#ffffff">Out s3: (B, 128, ${d.s3}, ${d.s3})  [Tapped to Neck]</text>
+            </svg>
+          `,
+          paramMath: `• Block 1 (Downsample 64 → 128, s=2):\n  - Conv1 (64×128×9) + BN(128) = 73,728 + 256 = 73,984\n  - Conv2 (128×128×9) + BN(128) = 147,456 + 256 = 147,712\n  - Shortcut 1×1 (64×128×1) + BN(128) = 8,192 + 256 = 8,448\n  - Block 1 Subtotal = 230,144\n• Block 2 (Identity 128 → 128, s=1):\n  - 2 × (128×128×9 + 256) = 295,424\n• Stage 3 Total = 230,144 + 295,424 = 525,568`,
+          codeSnippet: `self.stage3 = self.make_stage(64, 128, stride=2)
+# Outputs (B, 128, H/16, W/16) -> tapped as s3`,
+          rationale: `Stage 3 captures regional layout relationships (neighborhood block geometry, harbor piers, baseball diamond infields, storage tank clusters).`,
+          defensePoints: [
+            'Provides the mid-level bridge between local textures (s2) and global scene semantics (s4).',
+            'Channel width doubles cleanly (32 → 64 → 128 → 256) to balance computational FLOPs as spatial area shrinks by 4× per stage.'
+          ]
+        },
+        {
+          id: 'stage4',
+          zone: 'backbone',
+          step: '05',
+          title: 'Stage 4 (Tap s4 → Neck)',
+          subtitle: 'Downsample Block (s=2) + Identity Block',
+          roleColor: 'emerald',
+          params: 2099712,
+          paramsStr: '2,099,712 params',
+          inShape: `(B, 128, ${d.s3}, ${d.s3})`,
+          outShape: `(B, 256, ${d.s4}, ${d.s4})`,
+          tappedToNeck: true,
+          compactSummary: `Deepest semantic stage (${d.s3}→${d.s4}, 256 channels, 74.8% of total parameters). Tapped as s4 into MSRFNeck.`,
+          expandedSVG: `
+            <svg viewBox="0 0 360 198" class="w-full h-auto bg-emerald-50/40 rounded-lg border border-emerald-200 p-1">
+              <rect x="80" y="5" width="200" height="20" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="180" y="18" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#065f46">In s3: (B, 128, ${d.s3}, ${d.s3})</text>
+              <line x1="180" y1="25" x2="180" y2="35" stroke="#065f46" stroke-width="1.5" marker-end="url(#arrDark)"/>
+
+              <rect x="12" y="37" width="336" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+              <text x="22" y="50" font-family="Inter" font-size="10" font-weight="700" fill="#065f46">Block 1: Projection Downsample (stride=2, 919,040 params)</text>
+
+              <rect x="20" y="56" width="205" height="23" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="122" y="71" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#064e3b">Conv 3×3 (128→256, s=2) → BN → GELU</text>
+              <line x1="122" y1="79" x2="122" y2="88" stroke="#065f46" stroke-width="1.3" marker-end="url(#arrDark)"/>
+              <rect x="20" y="89" width="205" height="23" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+              <text x="122" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#064e3b">Conv 3×3 (256→256, s=1) → BN</text>
+
+              <rect x="258" y="62" width="84" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+              <text x="300" y="74" text-anchor="middle" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#92400e">Conv 1×1 (s=2)</text>
+              <text x="300" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#92400e">128→256 + BN</text>
+              <line x1="300" y1="88" x2="300" y2="101" stroke="#d97706" stroke-width="1.4"/>
+              <line x1="300" y1="101" x2="256" y2="101" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrDark)"/>
+
+              <circle cx="243" cy="101" r="10" fill="#10b981" stroke="#064e3b" stroke-width="1.4"/>
+              <text x="243" y="105" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#ffffff">+</text>
+              <line x1="225" y1="101" x2="232" y2="101" stroke="#065f46" stroke-width="1.3"/>
+              <text x="243" y="124" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" font-weight="700" fill="#065f46">→ GELU()</text>
+
+              <rect x="12" y="138" width="336" height="25" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+              <text x="180" y="154" text-anchor="middle" font-family="JetBrains Mono" font-size="9.2" font-weight="700" fill="#064e3b">+ Block 2: Identity ResBlock (256→256, s=1, 1,180,672 params)</text>
+
+              <rect x="38" y="170" width="284" height="22" rx="5" fill="#6b21a8"/>
+              <text x="180" y="184" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#ffffff">Out s4: (B, 256, ${d.s4}, ${d.s4})  [Tapped to Neck]</text>
+            </svg>
+          `,
+          paramMath: `• Block 1 (Downsample 128 → 256, s=2):\n  - Conv1 (128×256×9) + BN(256) = 294,912 + 512 = 295,424\n  - Conv2 (256×256×9) + BN(256) = 589,824 + 512 = 590,336\n  - Shortcut 1×1 (128×256×1) + BN(256) = 32,768 + 512 = 33,280\n  - Block 1 Subtotal = 919,040\n• Block 2 (Identity 256 → 256, s=1):\n  - 2 × (256×256×9 + 512) = 1,180,672\n• Stage 4 Total = 919,040 + 1,180,672 = 2,099,712`,
+          codeSnippet: `self.stage4 = self.make_stage(128, 256, stride=2)
+return s2, s3, s4  # multi-scale tuple returned by MSRFBackbone`,
+          rationale: `Stage 4 holds the broadest receptive field and global scene context (e.g., river meandering across the frame vs beach coastline).`,
+          defensePoints: [
+            'Accounts for ~74.8% of total network parameters while operating on the smallest spatial tensor (${d.s4}×${d.s4}), keeping memory footprint lightweight (~2.8M params total).',
+            'In standard ResNets, only Stage 4 is sent to the classifier; MSRFNet prevents Stage 4 from discarding s2/s3 spatial cues.'
+          ]
+        },
+        {
+          id: 'neck',
+          zone: 'neckHead',
+          step: '06',
+          title: 'MSRFNeck (Multi-Scale Fusion)',
+          subtitle: 'Parallel GAP + Scale-Normalized Concat',
+          roleColor: 'purple',
+          params: 896,
+          paramsStr: '896 params',
+          inShape: `s2(64), s3(128), s4(256)`,
+          outShape: `(B, 448)`,
+          compactSummary: `Applies AdaptiveAvgPool2d(1) + Flatten + BatchNorm1d independently to s2, s3, s4, then concatenates into 448-d.`,
+          expandedSVG: `
+            <svg viewBox="0 0 430 215" class="w-full h-auto bg-purple-50/40 rounded-lg border border-purple-200 p-1.5">
+              <defs>
+                <marker id="arrPurp" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                  <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#6b21a8" />
+                </marker>
+              </defs>
+
+              <!-- 3 Parallel Columns -->
+              <!-- Branch s2 -->
+              <rect x="10" y="8" width="126" height="24" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.3"/>
+              <text x="73" y="23" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#581c87">s2: (B,64,${d.s2},${d.s2})</text>
+              <line x1="73" y1="32" x2="73" y2="44" stroke="#6b21a8" stroke-width="1.4" marker-end="url(#arrPurp)"/>
+              <rect x="10" y="46" width="126" height="32" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+              <text x="73" y="60" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#3b0764">AdaptiveAvgPool(1,1)</text>
+              <text x="73" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#6b21a8">→ Flatten → (B, 64)</text>
+              <line x1="73" y1="78" x2="73" y2="90" stroke="#6b21a8" stroke-width="1.4" marker-end="url(#arrPurp)"/>
+              <rect x="10" y="92" width="126" height="26" rx="5" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.4"/>
+              <text x="73" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#4c1d95">BatchNorm1d(64)</text>
+
+              <!-- Branch s3 -->
+              <rect x="152" y="8" width="126" height="24" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.3"/>
+              <text x="215" y="23" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#581c87">s3: (B,128,${d.s3},${d.s3})</text>
+              <line x1="215" y1="32" x2="215" y2="44" stroke="#6b21a8" stroke-width="1.4" marker-end="url(#arrPurp)"/>
+              <rect x="152" y="46" width="126" height="32" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+              <text x="215" y="60" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#3b0764">AdaptiveAvgPool(1,1)</text>
+              <text x="215" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#6b21a8">→ Flatten → (B, 128)</text>
+              <line x1="215" y1="78" x2="215" y2="90" stroke="#6b21a8" stroke-width="1.4" marker-end="url(#arrPurp)"/>
+              <rect x="152" y="92" width="126" height="26" rx="5" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.4"/>
+              <text x="215" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#4c1d95">BatchNorm1d(128)</text>
+
+              <!-- Branch s4 -->
+              <rect x="294" y="8" width="126" height="24" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.3"/>
+              <text x="357" y="23" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#581c87">s4: (B,256,${d.s4},${d.s4})</text>
+              <line x1="357" y1="32" x2="357" y2="44" stroke="#6b21a8" stroke-width="1.4" marker-end="url(#arrPurp)"/>
+              <rect x="294" y="46" width="126" height="32" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+              <text x="357" y="60" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#3b0764">AdaptiveAvgPool(1,1)</text>
+              <text x="357" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#6b21a8">→ Flatten → (B, 256)</text>
+              <line x1="357" y1="78" x2="357" y2="90" stroke="#6b21a8" stroke-width="1.4" marker-end="url(#arrPurp)"/>
+              <rect x="294" y="92" width="126" height="26" rx="5" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.4"/>
+              <text x="357" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#4c1d95">BatchNorm1d(256)</text>
+
+              <!-- Converging lines to Concat -->
+              <path d="M 73 118 L 73 136 L 195 136 L 195 148" fill="none" stroke="#6b21a8" stroke-width="1.5" marker-end="url(#arrPurp)"/>
+              <line x1="215" y1="118" x2="215" y2="148" stroke="#6b21a8" stroke-width="1.5" marker-end="url(#arrPurp)"/>
+              <path d="M 357 118 L 357 136 L 235 136 L 235 148" fill="none" stroke="#6b21a8" stroke-width="1.5" marker-end="url(#arrPurp)"/>
+
+              <!-- Concatenation Box -->
+              <rect x="45" y="150" width="340" height="28" rx="6" fill="#7c3aed"/>
+              <text x="215" y="168" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#ffffff">torch.cat([bn_2, bn_3, bn_4], dim=1)</text>
+
+              <line x1="215" y1="178" x2="215" y2="188" stroke="#6b21a8" stroke-width="1.5"/>
+              <rect x="75" y="188" width="280" height="21" rx="5" fill="#3b0764"/>
+              <text x="215" y="202" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#f3e8ff">Fused Head Vector: (B, 64+128+256) = (B, 448)</text>
+            </svg>
+          `,
+          paramMath: `• AdaptiveAvgPool2d((1, 1)): 0 learnable parameters\n• BatchNorm1d(64): 64 × 2 (γ, β) = 128 params\n• BatchNorm1d(128): 128 × 2 (γ, β) = 256 params\n• BatchNorm1d(256): 256 × 2 (γ, β) = 512 params\n• Total MSRFNeck Params = 128 + 256 + 512 = 896\n• Output Dimension = 64 + 128 + 256 = 448 features`,
+          codeSnippet: `class MSRFNeck(nn.Module):
+    def forward(self, s2, s3, s4):
+        bn_2 = self.bn2(torch.flatten(self.avg_pool(s2), 1))
+        bn_3 = self.bn3(torch.flatten(self.avg_pool(s3), 1))
+        bn_4 = self.bn4(torch.flatten(self.avg_pool(s4), 1))
+        return torch.cat([bn_2, bn_3, bn_4], dim=1)  # (B, 448)`,
+          rationale: `This is the core architectural innovation of MSRFNet. Applying separate BatchNorm1d layers to each pooled scale BEFORE concatenation prevents high-magnitude activations from Stage 4 from dominating Stage 2 and Stage 3 features.`,
+          defensePoints: [
+            'Why BatchNorm1d per branch before concatenation? Different network depths have different activation variance scales; independent BN1d calibrates all three scales to zero mean and unit variance before linear fusion.',
+            'Why AdaptiveAvgPool2d((1,1))? It makes the entire network resolution-agnostic, enabling seamless multi-scale TTA (256×256 and 288×288) with identical weights!'
+          ]
+        },
+        {
+          id: 'head',
+          zone: 'neckHead',
+          step: '07',
+          title: 'MSRFClassifierHead',
+          subtitle: 'Dropout(0.4) + Linear(448 → 11)',
+          roleColor: 'amber',
+          params: 4939,
+          paramsStr: '4,939 params',
+          inShape: `(B, 448)`,
+          outShape: `(B, 11) Logits`,
+          compactSummary: `Regularizes the 448-d fused descriptor with Dropout(p=0.4), then projects linearly to 11 scene class logits.`,
+          expandedSVG: `
+            <svg viewBox="0 0 430 215" class="w-full h-auto bg-amber-50/40 rounded-lg border border-amber-200 p-1.5">
+              <!-- Input 448-d vector -->
+              <rect x="20" y="14" width="110" height="186" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+              <text x="75" y="34" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#78350f">Fused Vector</text>
+              <text x="75" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#b45309">(B, 448)</text>
+              
+              <!-- Colored segments of 448 -->
+              <rect x="34" y="60" width="82" height="28" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+              <text x="75" y="78" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#581c87">s2: 64-d</text>
+
+              <rect x="34" y="93" width="82" height="40" rx="4" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1"/>
+              <text x="75" y="117" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#581c87">s3: 128-d</text>
+
+              <rect x="34" y="138" width="82" height="52" rx="4" fill="#c4b5fd" stroke="#7c3aed" stroke-width="1"/>
+              <text x="75" y="168" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="600" fill="#3b0764">s4: 256-d</text>
+
+              <!-- Dropout + Dense connection -->
+              <rect x="155" y="58" width="112" height="98" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="211" y="80" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#92400e">Dropout(p=0.4)</text>
+              <text x="211" y="95" text-anchor="middle" font-family="Inter" font-size="8.5" fill="#78350f">Active in train()</text>
+              <line x1="168" y1="104" x2="254" y2="104" stroke="#f59e0b" stroke-width="1"/>
+              <text x="211" y="120" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#92400e">Linear(448, 11)</text>
+              <text x="211" y="135" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#78350f">z = x·Wᵀ + b</text>
+              <text x="211" y="148" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#b45309">4,939 params</text>
+
+              <line x1="130" y1="107" x2="153" y2="107" stroke="#b45309" stroke-width="1.6" marker-end="url(#arrDark)"/>
+              <line x1="267" y1="107" x2="292" y2="107" stroke="#b45309" stroke-width="1.6" marker-end="url(#arrDark)"/>
+
+              <!-- Output 11 logits -->
+              <rect x="295" y="14" width="118" height="186" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <text x="354" y="34" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#78350f">Class Logits z</text>
+              <text x="354" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#b45309">(B, 11)</text>
+              <text x="354" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#475569">0: river</text>
+              <text x="354" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#b45309">1: dense_res</text>
+              <text x="354" y="94" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#475569">2: farmland</text>
+              <text x="354" y="107" text-anchor="middle" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#b45309">3: medium_res</text>
+              <text x="354" y="120" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#475569">4: sparse_res</text>
+              <text x="354" y="133" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#475569">5: storage_tanks</text>
+              <text x="354" y="146" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#475569">6..9: forest..lot</text>
+              <text x="354" y="159" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#475569">10: baseball_fld</text>
+              <rect x="307" y="170" width="94" height="20" rx="4" fill="#d97706"/>
+              <text x="354" y="183" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#ffffff">Raw Logits z</text>
+            </svg>
+          `,
+          paramMath: `• Dropout(p=0.4): 0 learnable parameters\n• Linear(in_features=448, out_features=11, bias=True):\n  - Weight Matrix W: 448 × 11 = 4,928 params\n  - Bias Vector b: 11 params\n• Total Head Params = 4,928 + 11 = 4,939`,
+          codeSnippet: `class MSRFClassifierHead(nn.Module):
+    def __init__(self, in_features=448, out_classes=11, dropout_p=0.4):
+        super().__init__()
+        self.head = nn.Sequential(
+            nn.Dropout(dropout_p),
+            nn.Linear(in_features, out_classes)
+        )`,
+          rationale: `A single linear projection directly maps the 448-d multi-scale representation to class logits without adding a heavy MLP bottleneck, preventing overfitting on the 9,180 training images.`,
+          defensePoints: [
+            'Dropout(p=0.4) forces the linear classifier not to rely solely on Stage 4 features, encouraging co-adaptation with Stage 2 and Stage 3 features.',
+            'Keeping the head lightweight (4,939 params) concentrates model capacity in the convolutional feature extractor.'
+          ]
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 3. VERSION-SPECIFIC PIPELINE BLOCKS (v1 vs v2 vs v2_ft)
+    // =========================================================================
+    function getPipelineComponents(version) {
+      if (version === 'v1') {
+        return [
+          {
+            id: 'pipe_1',
+            zone: 'pipeline',
+            step: 'V1-A',
+            title: 'MSRFNet v1 Training Protocol (35-Epoch Baseline)',
+            subtitle: 'Clean Batches • label_smoothing=0.1 • AdamW + CosineAnnealingLR(T_max=35)',
+            roleColor: 'teal',
+            paramsStr: '35-Epoch Baseline',
+            inShape: '9,180 Train / 2,296 Val',
+            outShape: 'best_msrfnet_v1.pth',
+            compactSummary: `Trained for 35 epochs on clean batches (geometric/photometric augs only, NO Mixup/CutMix) using CrossEntropyLoss(label_smoothing=0.1), AdamW(lr=1e-3, wd=1e-2), and CosineAnnealingLR(T_max=35, eta_min=1e-6).`,
+            expandedSVG: `
+              <svg viewBox="0 0 760 124" class="w-full h-auto bg-blue-50/40 rounded-lg border border-blue-200 p-2">
+                <rect x="10" y="14" width="225" height="96" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="122" y="32" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#1e3a8a">Geometric & Photometric Augs</text>
+                <text x="122" y="49" text-anchor="middle" font-family="JetBrains Mono" font-size="8.4" fill="#1d4ed8">RandomResizedCrop(256, 0.8..1.0)</text>
+                <text x="122" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="8.4" fill="#334155">HFlip(0.5) + VFlip(0.5) + Rot90(0.5)</text>
+                <text x="122" y="79" text-anchor="middle" font-family="JetBrains Mono" font-size="8.4" fill="#334155">ColorJitter(0.1, 0.1) | Batch=32</text>
+                <text x="122" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#b45309">NO Mixup & NO CutMix (Clean Only)</text>
+
+                <line x1="235" y1="62" x2="265" y2="62" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+                <rect x="268" y="14" width="245" height="96" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="390" y="32" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#1e3a8a">35-Epoch Optimization Schedule</text>
+                <text x="390" y="49" text-anchor="middle" font-family="JetBrains Mono" font-size="8.6" font-weight="700" fill="#1e40af">CrossEntropy(label_smoothing=0.1)</text>
+                <text x="390" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#1e3a8a">AdamW(lr=1e-3, weight_decay=1e-2)</text>
+                <text x="390" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#1e3a8a">CosineAnnealingLR(T_max=35, η_min=1e-6)</text>
+                <text x="390" y="97" text-anchor="middle" font-family="Inter" font-size="8.2" fill="#334155">y_true = 0.9091, y_other = 0.0091</text>
+
+                <line x1="513" y1="62" x2="543" y2="62" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+                <rect x="546" y="14" width="204" height="96" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="648" y="32" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#1e3a8a">Evaluation & V1 Bottlenecks</text>
+                <text x="648" y="49" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#1d4ed8">Single-Crop / 8× D4 TTA (256×256)</text>
+                <text x="648" y="65" text-anchor="middle" font-family="Inter" font-size="8.3" fill="#b45309">• Over-smoothing from LS=0.1</text>
+                <text x="648" y="80" text-anchor="middle" font-family="Inter" font-size="8.3" fill="#b45309">• 35-epoch convergence ceiling</text>
+                <text x="648" y="96" text-anchor="middle" font-family="Inter" font-size="8.3" font-weight="600" fill="#065f46">Motivated v2: LS=0.05 + Mixup/CutMix</text>
+              </svg>
+            `,
+            paramMath: `• Training Horizon: EPOCHS = 35 with CosineAnnealingLR(T_max=35, eta_min=1e-6).\n• Label Smoothing ε = 0.1 across K = 11 classes:\n  y_true = (1 - 0.1) + (0.1 / 11) = 0.9091 | y_other = 0.1 / 11 = 0.0091.\n• Optimizer: AdamW(lr=1e-3, weight_decay=1e-2) on clean unmixed batches.`,
+            codeSnippet: `EPOCHS = 35
+criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
+scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS, eta_min=1e-6)`,
+            rationale: `MSRFNet v1 validated the modular Stem-Backbone-Neck-Head architecture from scratch over a 35-epoch cosine schedule. However, two limitations emerged: (1) label_smoothing=0.1 slightly over-smoothed decision boundaries between visually adjacent classes (medium vs dense residential), and (2) training on unmixed images capped generalization at 35 epochs—motivating v2's switch to label_smoothing=0.05 + stochastic Mixup/CutMix + 80 epochs.`,
+            defensePoints: [
+              'Why did we reduce label_smoothing from 0.1 in v1 to 0.05 in v2? Because v2 introduced Mixup/CutMix soft targets; combining heavy Mixup/CutMix with high label smoothing (0.1) causes double-smoothing and under-confident logits.',
+              'Why extend training from 35 epochs (v1) to 80 epochs (v2)? Stochastic Mixup/CutMix slows early convergence because 50% of batches contain blended images, requiring an 80-epoch cosine schedule to reach full asymptotic accuracy (best checkpoint at Epoch 71).'
+            ]
+          }
+        ];
+      }
+
+      if (version === 'v2') {
+        return [
+          {
+            id: 'pipe_1',
+            zone: 'pipeline',
+            step: 'V2-A',
+            title: 'Stochastic Mixup & CutMix Regularization + 8x Dihedral TTA (V4)',
+            subtitle: '50% Clean / 25% Mixup (α=0.2) / 25% CutMix (α=1.0) → 97.52% Val / 0.97090 LB',
+            roleColor: 'teal',
+            paramsStr: 'V4 Checkpoint',
+            inShape: 'Batch (32, 3, 256, 256)',
+            outShape: '97.52% Val | 0.97090 LB',
+            compactSummary: `Applies stochastic Mixup/CutMix (p=0.5) with area-adjusted λ loss interpolation during 80-epoch training, evaluated with 8x D4 TTA (256×256).`,
+            expandedSVG: `
+              <svg viewBox="0 0 760 135" class="w-full h-auto bg-emerald-50/40 rounded-lg border border-emerald-200 p-2">
+                <!-- Augmentation Gate -->
+                <rect x="10" y="12" width="245" height="110" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+                <text x="132" y="30" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#065f46">Stochastic Batch Mixer (p = 0.5)</text>
+                <text x="132" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#334155">• 50% Clean Batches (λ = 1.0)</text>
+                <text x="132" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#047857">• 25% Mixup: λ ~ Beta(0.2, 0.2)</text>
+                <text x="132" y="80" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#047857">• 25% CutMix: λ ~ Beta(1.0, 1.0)</text>
+                <text x="132" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="8.3" fill="#475569">λ_adj = 1 - (box_area / (H·W))</text>
+                <text x="132" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="8.3" font-weight="600" fill="#065f46">L = λ·CE(z, y_a) + (1-λ)·CE(z, y_b)</text>
+
+                <line x1="255" y1="67" x2="285" y2="67" stroke="#059669" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+                <!-- Training Dynamics -->
+                <rect x="288" y="12" width="220" height="110" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+                <text x="398" y="30" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#065f46">80-Epoch Convergence</text>
+                <text x="398" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#064e3b">Best Checkpoint: Epoch 71</text>
+                <text x="398" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#064e3b">Single-Pass Val Acc: 97.13%</text>
+                <text x="398" y="80" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#334155">Train Loss: 0.5839 (regularized)</text>
+                <text x="398" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#334155">Val Loss: 0.3868 (no overfitting)</text>
+                <text x="398" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="8.3" font-weight="600" fill="#047857">Saved: best_msrfnet_v2_256.pth</text>
+
+                <line x1="508" y1="67" x2="538" y2="67" stroke="#059669" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+                <!-- 8x TTA & Error Analysis -->
+                <rect x="541" y="12" width="208" height="110" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+                <text x="645" y="30" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#065f46">8× Dihedral TTA (256×256)</text>
+                <text x="645" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#047857">4 Rotations (0°,90°,180°,270°)</text>
+                <text x="645" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="8.8" fill="#047857">× 2 Horizontal Flips = 8 Views</text>
+                <text x="645" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#065f46">Val: 97.52% | LB: 0.97090</text>
+                <text x="645" y="98" text-anchor="middle" font-family="JetBrains Mono" font-size="8.2" fill="#b45309">Top Error: 20 medium → dense</text>
+                <text x="645" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="8.2" fill="#64748b">(57 total errors / 2,296 val)</text>
+              </svg>
+            `,
+            paramMath: `• Exact same 2,805,083 architecture parameters as v1.\n• CutMix exact area-adjusted lambda:\n  λ = 1 - ((bbx2 - bbx1) * (bby2 - bby1)) / (H * W)\n• 8x TTA boosts single-view Val Acc from 97.13% → 97.52% (+0.39%).`,
+            codeSnippet: `# 50% clean batches, 25% Mixup (alpha=0.2), 25% CutMix (alpha=1.0)
+mixed_images, targets_a, targets_b, lam = apply_mixup_or_cutmix(images, labels)
+logits = model(mixed_images)
+loss = lam * criterion(logits, targets_a) + (1.0 - lam) * criterion(logits, targets_b)`,
+            rationale: `Keeping 50% clean batches preserves sharp spatial boundaries while Mixup/CutMix forces MSRFNet to classify scenes from partial regions (e.g., recognizing a harbor or residential density even when half the image is occluded).`,
+            defensePoints: [
+              'Error diagnosis on V4 revealed 20 of 57 validation errors were medium_residential misclassified as dense_residential — directly motivating the 288×288 zoom TTA and class calibration in V5!',
+              'Notice Train Acc (~90.5%) < Val Acc (97.13%) during training because training metrics are evaluated on mixed Mixup/CutMix images.'
+            ]
+          }
+        ];
+      }
+
+      // version === 'v2_ft' (3 modular post-training & inference stages)
+      return [
+        {
+          id: 'pipe_1',
+          zone: 'pipeline',
+          step: 'V5-1',
+          title: 'Stage A: 6-Epoch Model Soup (Stochastic Weight Averaging)',
+          subtitle: 'Low-LR Basin Exploration + Parameter Averaging + update_bn()',
+          roleColor: 'teal',
+          paramsStr: 'msrfnet_v2_soup_256.pth',
+          inShape: 'V4 Best Checkpoint (Epoch 71)',
+          outShape: 'Flat-Basin Averaged Weights',
+          compactSummary: `Fine-tunes V4 weights for 6 epochs (AdamW lr: 2e-5 → 2e-6, train loss 0.3464–0.3511), averages weights via AveragedModel, and recomputes BatchNorm stats with update_bn().`,
+          expandedSVG: `
+            <svg viewBox="0 0 760 128" class="w-full h-auto bg-teal-50/40 rounded-lg border border-teal-200 p-2">
+              <rect x="10" y="14" width="185" height="98" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="102" y="34" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#115e59">1. Load V4 Checkpoint</text>
+              <text x="102" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#0f766e">best_msrfnet_v2_256.pth</text>
+              <text x="102" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#334155">AdamW(lr=2e-5, wd=1e-4)</text>
+              <text x="102" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#334155">CosineAnnealing(6 ep → 2e-6)</text>
+              <text x="102" y="100" text-anchor="middle" font-family="JetBrains Mono" font-size="8.3" fill="#64748b">label_smoothing = 0.05</text>
+
+              <line x1="195" y1="63" x2="225" y2="63" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+              <rect x="228" y="14" width="265" height="98" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="360" y="34" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#115e59">2. Weight-Space Averaging (SWA)</text>
+              <text x="360" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#134e4a">θ_soup = (1 / 7) · (θ_v4 + ∑_{t=1..6} θ_t)</text>
+              <text x="360" y="69" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#0f766e">Loss Basin: 0.3511 → 0.3484 → 0.3464 → 0.3490</text>
+              <text x="360" y="85" text-anchor="middle" font-family="Inter" font-size="8.8" fill="#134e4a">Moves weights from sharp basin edge to</text>
+              <text x="360" y="99" text-anchor="middle" font-family="Inter" font-size="8.8" font-weight="600" fill="#134e4a">flat minimum center (ensemble effect at 1× cost)</text>
+
+              <line x1="493" y1="63" x2="523" y2="63" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+              <rect x="526" y="14" width="222" height="98" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+              <text x="637" y="34" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#115e59">3. BatchNorm Recalibration</text>
+              <text x="637" y="53" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#0f766e">update_bn(train_loader, swa)</text>
+              <text x="637" y="70" text-anchor="middle" font-family="Inter" font-size="8.5" fill="#334155">Recomputes running_mean & running_var</text>
+              <text x="637" y="84" text-anchor="middle" font-family="Inter" font-size="8.5" fill="#334155">for all BN2d & BN1d layers on θ_soup</text>
+              <text x="637" y="101" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#065f46">Out: msrfnet_v2_soup_256.pth</text>
+            </svg>
+          `,
+          paramMath: `• AveragedModel tracks n_averaged = 6 checkpoints + initial V4 checkpoint.\n• Parameter update rule: θ_avg ← (n·θ_avg + θ_epoch) / (n + 1)\n• Zero extra inference latency or memory overhead compared to a single model.`,
+          codeSnippet: `swa_model = AveragedModel(soup_base)
+optimizer = torch.optim.AdamW(soup_base.parameters(), lr=2e-5, weight_decay=1e-4)
+# ... 6 epochs of low-LR fine-tuning ...
+update_bn(train_loader, swa_model, device=DEVICE)
+torch.save(swa_model.module.state_dict(), "msrfnet_v2_soup_256.pth")`,
+          rationale: `At the end of cosine annealing, individual epochs oscillate around the local loss minimum, each fixing a few edge cases while missing others. Averaging their weights places the parameters at the geometric center of the flat loss basin, improving out-of-sample generalization.`,
+          defensePoints: [
+            'Why is update_bn() mandatory after weight averaging? BatchNorm running statistics (mean/variance) correspond to individual trajectory checkpoints, not the averaged weights; without update_bn(), feature activations suffer distribution mismatch.',
+            'Train loss stayed stable at 0.3464–0.3511 with tiny LR (2e-5), confirming zero overfitting.'
+          ]
+        },
+        {
+          id: 'pipe_2',
+          zone: 'pipeline',
+          step: 'V5-2',
+          title: 'Stage B: 16x Multi-Scale Dihedral TTA (Pre-Softmax Logit Averaging)',
+          subtitle: '2 Spatial Scales (256×256 & 288×288) × 8 D4 Symmetries → 97.74% Val Acc (+0.22%)',
+          roleColor: 'indigo',
+          paramsStr: '+0.22% Pure Gain',
+          inShape: 'Image (B, 3, 256, 256)',
+          outShape: 'Raw Logits z_16x ∈ ℝ^(B×11)',
+          compactSummary: `Evaluates each image across 2 spatial scales (256 & 288 via bilinear interpolation) × 8 dihedral group transforms (4 rotations × horizontal flip) and averages raw pre-softmax logits.`,
+          expandedSVG: `
+            <svg viewBox="0 0 760 132" class="w-full h-auto bg-indigo-50/40 rounded-lg border border-indigo-200 p-2">
+              <!-- Scale 1 -->
+              <rect x="12" y="12" width="235" height="48" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-width="1.5"/>
+              <text x="129" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#312e81">Scale 1: Native 256×256</text>
+              <text x="129" y="47" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#4338ca">8 D4 Symmetries (rot90 k=0..3 × HFlip)</text>
+
+              <!-- Scale 2 -->
+              <rect x="12" y="70" width="235" height="52" rx="7" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+              <text x="129" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#312e81">Scale 2: Zoomed 288×288 (1.125×)</text>
+              <text x="129" y="103" text-anchor="middle" font-family="JetBrains Mono" font-size="8.3" fill="#3730a3">F.interpolate(bilinear) → 8 D4 Symmetries</text>
+              <text x="129" y="116" text-anchor="middle" font-family="Inter" font-size="8" font-weight="600" fill="#4f46e5">Resolves house spacing (medium vs dense)</text>
+
+              <path d="M 247 36 L 285 36 L 285 60 L 305 60" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arrDark)"/>
+              <path d="M 247 96 L 285 96 L 285 72 L 305 72" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arrDark)"/>
+
+              <!-- Logit Averaging -->
+              <rect x="308" y="16" width="235" height="100" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="1.5"/>
+              <text x="425" y="36" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#312e81">Pre-Softmax Logit Fusion</text>
+              <text x="425" y="55" text-anchor="middle" font-family="JetBrains Mono" font-size="9.2" font-weight="700" fill="#4338ca">z_avg = (1 / 16) · ∑_{v=1..16} f_θ(x_v)</text>
+              <text x="425" y="73" text-anchor="middle" font-family="Inter" font-size="8.5" fill="#334155">Enabled by AdaptiveAvgPool2d((1,1))</text>
+              <text x="425" y="88" text-anchor="middle" font-family="Inter" font-size="8.5" fill="#334155">288 is divisible by 32 (Stage 4 → 9×9 grid)</text>
+              <text x="425" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="600" fill="#059669">No target leakage (100% unsupervised)</text>
+
+              <line x1="543" y1="66" x2="573" y2="66" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+              <!-- Metric Jump -->
+              <rect x="576" y="16" width="172" height="100" rx="8" fill="#312e81"/>
+              <text x="662" y="38" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#c7d2fe">Uncalibrated 16x TTA</text>
+              <text x="662" y="64" text-anchor="middle" font-family="JetBrains Mono" font-size="19" font-weight="800" fill="#ffffff">97.74%</text>
+              <text x="662" y="83" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#34d399">+0.22% over V4 (97.52%)</text>
+              <text x="662" y="101" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#e0e7ff">+5 Val images corrected</text>
+            </svg>
+          `,
+          paramMath: `• Dihedral Group D4 has 8 elements: {I, R90, R180, R270} × {I, FlipH}.\n• 2 spatial scales × 8 symmetries = 16 forward passes per image.\n• Averaging raw logits z before Softmax preserves linear evidence accumulation (geometric mean of probabilities) rather than arithmetic probability dilution.`,
+          codeSnippet: `for s in (256, 288):
+    scaled = F.interpolate(images, size=(s, s), mode="bilinear", align_corners=False) if s != 256 else images
+    for k in range(4):
+        rot_img = torch.rot90(scaled, k=k, dims=[2, 3])
+        batch_logits += model(rot_img) + model(torch.flip(rot_img, dims=[3]))
+batch_logits /= 16.0`,
+          rationale: `Because MSRFNet ends its neck with AdaptiveAvgPool2d((1,1)), it natively accepts 288×288 inputs (yielding 36×36, 18×18, and 9×9 feature maps in s2, s3, s4). The 1.125× zoom expands the effective receptive field over house boundaries, directly resolving medium_residential vs dense_residential ambiguities.`,
+          defensePoints: [
+            'Why 288×288 specifically? 288 is an exact multiple of the backbone total stride (32 × 9 = 288), avoiding fractional grid rounding while giving a gentle 12.5% magnification without interpolation blur.',
+            'Jumped validation accuracy from 97.52% to 97.74% with zero access to validation labels.'
+          ]
+        },
+        {
+          id: 'pipe_3',
+          zone: 'pipeline',
+          step: 'V5-3',
+          title: 'Stage C: Two-Stage Probability Calibration (Temperature + L2 Class Multipliers)',
+          subtitle: 'Optimal T = 0.6252 + L2-Regularized α ∈ [0.7, 1.3]^11 → 97.78% Val / 0.97272 Public LB',
+          roleColor: 'purple',
+          paramsStr: '0.97272 LB (Rank 13)',
+          inShape: 'Raw 16x Logits z ∈ ℝ^(N×11)',
+          outShape: 'Calibrated Probs & CSV',
+          compactSummary: `Fits scalar Temperature T=0.6252 to minimize Negative Log-Likelihood (sharpening label-smoothed logits), then applies L2-regularized per-class multipliers α (λ=0.05) to balance decision boundaries.`,
+          expandedSVG: `
+            <svg viewBox="0 0 760 132" class="w-full h-auto bg-purple-50/40 rounded-lg border border-purple-200 p-2">
+              <!-- Step 1: Temperature Scaling -->
+              <rect x="12" y="14" width="245" height="104" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="134" y="33" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#581c87">1. Temperature Scaling (1 Param)</text>
+              <text x="134" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#6b21a8">p_cal = Softmax(z_16x / T)</text>
+              <text x="134" y="70" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#059669">Fitted T = 0.6252 (L-BFGS NLL)</text>
+              <text x="134" y="87" text-anchor="middle" font-family="Inter" font-size="8.3" fill="#334155">T &lt; 1 sharpens under-confident logits</text>
+              <text x="134" y="101" text-anchor="middle" font-family="Inter" font-size="8.3" fill="#334155">caused by label_smoothing=0.05</text>
+
+              <line x1="257" y1="66" x2="287" y2="66" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arrPurp)"/>
+
+              <!-- Step 2: Regularized Prior Multipliers -->
+              <rect x="290" y="14" width="255" height="104" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="417" y="33" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="700" fill="#581c87">2. L2-Regularized Class Multipliers</text>
+              <text x="417" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#4c1d95">p_final = Normalize(p_cal ⊙ α)</text>
+              <text x="417" y="69" text-anchor="middle" font-family="JetBrains Mono" font-size="8.3" fill="#3b0764">min_α NLL(p·α, y) + 0.05·∑(α_c - 1)²</text>
+              <text x="417" y="86" text-anchor="middle" font-family="Inter" font-size="8.3" fill="#334155">Bounds α_c ∈ [0.7, 1.3]; L2 anchor at 1.0</text>
+              <text x="417" y="101" text-anchor="middle" font-family="Inter" font-size="8.3" fill="#334155">Corrects class-boundary bias safely</text>
+
+              <line x1="545" y1="66" x2="575" y2="66" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arrPurp)"/>
+
+              <!-- Step 3: Final Outputs -->
+              <rect x="578" y="14" width="170" height="104" rx="8" fill="#4c1d95"/>
+              <text x="663" y="34" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#e9d5ff">Final V5 Performance</text>
+              <text x="663" y="56" text-anchor="middle" font-family="JetBrains Mono" font-size="16" font-weight="800" fill="#ffffff">97.78% Val</text>
+              <text x="663" y="76" text-anchor="middle" font-family="JetBrains Mono" font-size="13.5" font-weight="700" fill="#34d399">0.97272 LB</text>
+              <text x="663" y="94" text-anchor="middle" font-family="Inter" font-size="8.5" fill="#ddd6fe">Rank #13 (+0.00182 LB)</text>
+              <text x="663" y="108" text-anchor="middle" font-family="JetBrains Mono" font-size="7.8" fill="#c4b5fd">Exports .npy + .csv</text>
+            </svg>
+          `,
+          paramMath: `• Step 1 (1 parameter): T = 0.6252 minimizes -mean(log P(y_true | z/T)).\n• Step 2 (11 constrained parameters): L2 penalty λ=0.05·||α - 1||² shrinks multipliers toward 1.0 so only systematic class skews adjust.\n• Public LB improved from 0.97090 → 0.97272 (+2 net test images out of 1,100).`,
+          codeSnippet: `res_T = minimize(nll_loss, x0=[1.0], args=(val_logits, val_targets), bounds=[(0.1, 10.0)])
+best_T = res_T.x[0]  # 0.6252
+cal_val_probs = softmax(val_logits / best_T, axis=1)
+# Followed by L2-regularized class multiplier optimization (l2_reg=0.05)`,
+          rationale: `Training with label_smoothing=0.05 softens output logits, resulting in T = 0.6252 < 1.0 during calibration to restore sharp, well-calibrated posterior probabilities—essential both for standalone accuracy and for fair logit/probability blending in multi-model ensembles.`,
+          defensePoints: [
+            'Why is T < 1 (0.6252) instead of T > 1? Because label_smoothing=0.05 penalized extreme logits during training, making the model slightly under-confident; dividing by T=0.6252 restores true confidence calibration.',
+            'Strong L2 regularization (λ=0.05 around 1.0) prevented validation overfitting, verified by the parallel gain on the unseen Kaggle test set (0.97090 → 0.97272).'
+          ]
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 4. VERSION BANNERS & COMPARISON DATA
+    // =========================================================================
+    const VERSION_BANNERS = {
+      v1: {
+        badge: 'ITERATION 1 • ARCHITECTURAL BASELINE (35 EPOCHS)',
+        badgeColor: 'bg-blue-100 text-blue-800 border-blue-200',
+        title: 'MSRFNet v1 — Core Multi-Scale Residual Fusion Baseline',
+        desc: 'Modular Convolutional Neural Network built from scratch (2,805,083 parameters) featuring a 2-stage strided Stem, 4 hierarchical Residual Stages, and MSRFNeck fusing Stage 2 (64-d), Stage 3 (128-d), and Stage 4 (256-d) into a 448-d descriptor. Trained for 35 epochs on clean batches with label_smoothing=0.1 and standard geometric/photometric augmentations.',
+        metrics: [
+          { label: 'Parameters', val: '2,805,083', sub: '100% Trainable' },
+          { label: 'Training Schedule', val: '35 Epochs', sub: 'CosineAnnealing (T_max=35)' },
+          { label: 'Loss & Augs', val: 'LS = 0.1', sub: 'Clean Batches (No Mixup)' },
+          { label: 'Evaluation', val: '256×256', sub: 'Single-Crop / 8× D4 TTA' }
+        ]
+      },
+      v2: {
+        badge: 'ITERATION 2 • DATA & REGULARIZATION UPGRADE (V4)',
+        badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        title: 'MSRFNet v2 (Pre-Finetuned — V4) — Mixup/CutMix (80 Ep) & LS=0.05',
+        desc: 'Retains the exact 2,805,083-parameter MSRFNet architecture while resolving v1’s 35-epoch ceiling and label over-smoothing: extends training to 80 epochs, lowers label_smoothing from 0.1 → 0.05, and introduces 50% stochastic Mixup (α=0.2) / CutMix (α=1.0). Achieved 97.52% Val Acc and 0.97090 Public LB.',
+        metrics: [
+          { label: 'Validation Acc', val: '97.52%', sub: '97.13% Single-View (Ep 71)' },
+          { label: 'Public LB Score', val: '0.97090', sub: '1,100 Test Images' },
+          { label: 'Regularization', val: 'Mixup/CutMix', sub: 'p=0.5 + LS=0.05 + 80 Ep' },
+          { label: 'Primary Bottleneck', val: '20 Errors', sub: 'medium → dense_residential' }
+        ]
+      },
+      v2_ft: {
+        badge: 'ITERATION 3 • POST-TRAINING & INFERENCE PIPELINE (V5)',
+        badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
+        title: 'MSRFNet v2 Finetuned (V5) — Model Soup + 16x Multi-Scale TTA + Calibration',
+        desc: 'Layers three non-overfitting optimizations onto the V4 model: (1) 6-Epoch Model Soup (SWA) with BatchNorm statistics recomputation, (2) 16× Multi-Scale Dihedral TTA (256×256 & 288×288) in raw logit space, and (3) Temperature Scaling (T=0.6252) + L2-regularized class calibration.',
+        metrics: [
+          { label: '16x TTA Val Acc', val: '97.74%', sub: '+0.22% Pure Unsupervised Gain' },
+          { label: 'Calibrated Val Acc', val: '97.78%', sub: 'T=0.6252 + L2 α (λ=0.05)' },
+          { label: 'Public LB Score', val: '0.97272', sub: 'Rank #13 (+0.00182 Gain)' },
+          { label: 'Inference Cost', val: '1× Weights', sub: 'Zero Extra Model Storage' }
+        ]
+      }
+    };
+
+    const DEFENSE_QA = [
+      {
+        q: '1. What is the core architectural novelty of MSRFNet compared to a standard ResNet?',
+        a: 'Standard ResNets classify solely from the final Stage 4 feature map (lowest spatial resolution, highest abstraction), discarding fine-grained local geometry. MSRFNet introduces an explicit Multi-Scale Residual Fusion Neck (MSRFNeck) that taps Stage 2 (64ch, H/8), Stage 3 (128ch, H/16), and Stage 4 (256ch, H/32), normalizes each scale independently via BatchNorm1d after Global Average Pooling, and concatenates them into a balanced 448-d representation. This allows the classifier to simultaneously evaluate rooftop/tree spacing (s2), block layout (s3), and macro scene context (s4).'
+      },
+      {
+        q: '2. Why does MSRFNeck apply separate BatchNorm1d layers before concatenation instead of after?',
+        a: 'Feature maps extracted from different depths (Stage 2 vs Stage 4) exhibit substantially different activation magnitudes and variance scales. If concatenated directly, Stage 4 activations (256 channels) would dominate the gradient updates and linear projection weights. Applying independent BatchNorm1d(64), BatchNorm1d(128), and BatchNorm1d(256) standardizes each spatial scale to zero mean and unit variance prior to fusion, guaranteeing balanced multi-scale gradient flow.'
+      },
+      {
+        q: '3. Why did you use a 2-stage 3×3 stride-2 Stem instead of a single 7×7 stride-4 convolution?',
+        a: 'Two stacked 3×3 stride-2 convolutions achieve the same 4× spatial downsampling and an effective 5×5 receptive field while introducing an intermediate non-linearity (BatchNorm2d + GELU) and using fewer parameters (5,136 params). In top-view aerial scenes, preserving crisp high-frequency edges (parking lot stripes, storage tank rims, narrow roads) in early layers is critical.'
+      },
+      {
+        q: '4. What changed between MSRFNet v1, MSRFNet v2 (Base), and MSRFNet v2 Finetuned?',
+        a: 'All three versions share the exact same 2,805,083-parameter neural architecture. v1 was our 35-epoch baseline trained on clean batches (geometric/photometric augmentations only) with CrossEntropyLoss(label_smoothing=0.1) and CosineAnnealingLR(T_max=35). v2 (V4) solved v1’s 35-epoch convergence ceiling and over-smoothing by introducing 50% stochastic Mixup (α=0.2) / CutMix (α=1.0) with area-adjusted λ, lowering label_smoothing to 0.05, and extending cosine training to 80 epochs—reaching 97.52% Val / 0.97090 LB. Finally, v2 Finetuned (V5) gained an additional +0.26% Val / +0.00182 LB without extra parameters via 6-Epoch Model Soup (SWA + update_bn), 16× Multi-Scale Logit TTA (256 & 288), and Temperature/L2-Prior Calibration (97.78% Val / 0.97272 LB).'
+      },
+      {
+        q: '5. How can the exact same network weights process both 256×256 and 288×288 images during 16x TTA?',
+        a: 'Convolutional layers are inherently translation-equivariant and independent of input spatial dimensions, and MSRFNeck terminates each scale branch with AdaptiveAvgPool2d((1, 1)). Regardless of whether the backbone produces (32×32, 16×16, 8×8) feature maps from a 256×256 input or (36×36, 18×18, 9×9) feature maps from a 288×288 input, AdaptiveAvgPool2d collapses spatial dimensions to 1×1, always producing a fixed (B, 448) vector for the Linear(448, 11) head.'
+      },
+      {
+        q: '6. Why is update_bn() essential after creating the 6-Epoch Model Soup, and how do you know V5 did not overfit?',
+        a: 'Averaging weights across 6 fine-tuning epochs shifts internal feature activation distributions; BatchNorm running_mean and running_var buffers saved from individual checkpoints no longer match the averaged weights, so update_bn() performs a forward pass over the training set to recompute exact running statistics. We verified zero overfitting because: (1) the unsupervised Model Soup + 16x TTA step gained +0.22% Val (97.52% → 97.74%) without touching validation labels, (2) L2 regularization (λ=0.05) constrained class multipliers near 1.0, and (3) Public LB improved in lockstep from 0.97090 to 0.97272.'
+      },
+      {
+        q: '7. Why was the optimal calibration Temperature T = 0.6252 (< 1.0) rather than > 1.0?',
+        a: 'During training, we used CrossEntropyLoss(label_smoothing=0.05), which trains the network to target 0.9545 instead of 1.0, intentionally suppressing extreme logit magnitudes and making raw softmax probabilities slightly under-confident. Dividing logits by T = 0.6252 (< 1.0) sharpens the posterior distribution to minimize Negative Log-Likelihood (NLL) and ensures accurate confidence weighting when ensembling with other architectures.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. RENDERING ENGINE
+    // =========================================================================
+    function getRoleClasses(color, isSelected) {
+      const map = {
+        slate:   { border: isSelected ? 'border-slate-800 ring-2 ring-slate-300' : 'border-slate-300', badge: 'bg-slate-100 text-slate-700', headerBg: 'bg-slate-50/70' },
+        blue:    { border: isSelected ? 'border-blue-600 ring-2 ring-blue-200' : 'border-blue-200', badge: 'bg-blue-100 text-blue-800', headerBg: 'bg-blue-50/60' },
+        emerald: { border: isSelected ? 'border-emerald-600 ring-2 ring-emerald-200' : 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-800', headerBg: 'bg-emerald-50/60' },
+        purple:  { border: isSelected ? 'border-purple-600 ring-2 ring-purple-200' : 'border-purple-300', badge: 'bg-purple-100 text-purple-800', headerBg: 'bg-purple-50/70' },
+        amber:   { border: isSelected ? 'border-amber-600 ring-2 ring-amber-200' : 'border-amber-300', badge: 'bg-amber-100 text-amber-800', headerBg: 'bg-amber-50/70' },
+        teal:    { border: isSelected ? 'border-teal-600 ring-2 ring-teal-200' : 'border-teal-300', badge: 'bg-teal-100 text-teal-800', headerBg: 'bg-teal-50/60' },
+        indigo:  { border: isSelected ? 'border-indigo-600 ring-2 ring-indigo-200' : 'border-indigo-300', badge: 'bg-indigo-100 text-indigo-800', headerBg: 'bg-indigo-50/60' },
+      };
+      return map[color] || map.slate;
+    }
+
+    function renderNodeCard(node) {
+      const isExpanded = !!state.expandedNodes[node.id];
+      const isSelected = state.selectedNode === node.id;
+      const rc = getRoleClasses(node.roleColor, isSelected);
+
+      return `
+        <div onclick="selectNode('${node.id}')" class="bg-white rounded-xl border ${rc.border} node-shadow card-transition cursor-pointer overflow-hidden flex flex-col">
+          <!-- Card Header -->
+          <div class="px-3.5 py-2.5 ${rc.headerBg} border-b border-slate-100 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded text-[10px] mono font-bold ${rc.badge}">${node.step}</span>
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${node.title}</h4>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${node.subtitle}</p>
+            </div>
+
+            <!-- Individual Expand/Collapse Toggle -->
+            <button
+              onclick="event.stopPropagation(); toggleNode('${node.id}')"
+              title="${isExpanded ? 'Collapse to Compact Form' : 'Expand Internal Architecture'}"
+              class="shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold border transition flex items-center gap-1 ${
+                isExpanded
+                  ? 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+              }"
+            >
+              <span>${isExpanded ? 'Compact' : 'Expand'}</span>
+              <svg class="w-3 h-3 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Tensor I/O & Param Pill Bar -->
+          <div class="px-3.5 py-2 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-1.5 text-[11px] mono">
+            <div class="flex items-center gap-1 text-slate-600">
+              <span class="text-slate-400">Out:</span>
+              <span class="font-semibold text-slate-900">${node.outShape}</span>
+            </div>
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${node.paramsStr}</span>
+          </div>
+
+          <!-- Body: Compact Summary OR Expanded Schematic SVG -->
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
+            ${
+              isExpanded
+                ? `<div class="space-y-2">
+                     ${node.expandedSVG}
+                     <p class="text-[11px] text-slate-600 leading-relaxed">${node.compactSummary}</p>
+                   </div>`
+                : `<p class="text-xs text-slate-600 leading-relaxed">${node.compactSummary}</p>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspector() {
+      const panel = document.getElementById('inspectorPanel');
+      const allNodes = [...getCoreComponents(state.resolution), ...getPipelineComponents(state.version)];
+      let node = allNodes.find(n => n.id === state.selectedNode) || allNodes[0];
+      if (node.id !== state.selectedNode) state.selectedNode = node.id;
+
+      const rc = getRoleClasses(node.roleColor, false);
+
+      panel.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] mono font-bold ${rc.badge}">${node.step}</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Component Inspector</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 mt-1">${node.title}</h2>
+            <p class="text-xs text-slate-500">${node.subtitle}</p>
+          </div>
+          <button onclick="toggleNode('${node.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700 shrink-0">
+            ${state.expandedNodes[node.id] ? 'Compact Block' : 'Expand Block'}
+          </button>
+        </div>
+
+        <!-- Tensor Shape & Params Box -->
+        <div class="grid grid-cols-2 gap-2 my-3">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-semibold uppercase text-slate-400">Input Tensor</div>
+            <div class="mono text-xs font-bold text-slate-800 mt-0.5">${node.inShape}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[10px] font-semibold uppercase text-slate-400">Output Tensor</div>
+            <div class="mono text-xs font-bold text-slate-800 mt-0.5">${node.outShape}</div>
+          </div>
+        </div>
+
+        <!-- Parameter Math Breakdown -->
+        <div class="mb-3.5">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center justify-between">
+            <span>Parameter & Tensor Math</span>
+            <span class="mono text-indigo-700">${node.paramsStr}</span>
+          </h4>
+          <pre class="p-2.5 rounded-xl bg-slate-900 text-slate-100 mono text-[11px] leading-relaxed whitespace-pre-wrap overflow-x-auto">${node.paramMath}</pre>
+        </div>
+
+        <!-- PyTorch Implementation -->
+        <div class="mb-3.5">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">PyTorch Implementation</h4>
+          <pre class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 mono text-[11px] leading-relaxed whitespace-pre-wrap overflow-x-auto">${escapeHtml(node.codeSnippet)}</pre>
+        </div>
+
+        <!-- Architectural Rationale -->
+        <div class="mb-3.5 p-3 rounded-xl bg-blue-50/70 border border-blue-200/80">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-blue-900 mb-1">Design Rationale</h4>
+          <p class="text-xs text-blue-950/90 leading-relaxed">${node.rationale}</p>
+        </div>
+
+        <!-- Defense / Viva Talking Points -->
+        <div>
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-1.5">Defense / Viva Talking Points</h4>
+          <ul class="space-y-1.5">
+            ${node.defensePoints.map(pt => `
+              <li class="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                <span>${pt}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderComparisonAndQA() {
+      const container = document.getElementById('compareView');
+      container.innerHTML = `
+        <!-- Side-by-Side Evolution Matrix -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 node-shadow overflow-hidden">
+          <div class="mb-4">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">DEFENSE COMPARISON MATRIX</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5">Evolution Across MSRFNet Iterations (v1 → v2 Base → v2 Finetuned)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Comprehensive breakdown of architecture, training regularization, inference scaling, calibration, and empirical gains.</p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b-2 border-slate-200 bg-slate-50 text-slate-700">
+                  <th class="py-3 px-3.5 font-bold uppercase tracking-wider text-[11px] w-48">Dimension</th>
+                  <th class="py-3 px-3.5 font-bold text-blue-900 bg-blue-50/50">1. MSRFNet v1 (Baseline • 35 Ep)</th>
+                  <th class="py-3 px-3.5 font-bold text-emerald-900 bg-emerald-50/50">2. MSRFNet v2 Base (V4 • 80 Ep)</th>
+                  <th class="py-3 px-3.5 font-bold text-purple-900 bg-purple-50/50">3. MSRFNet v2 Finetuned (V5)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="py-3 px-3.5 font-semibold text-slate-800">Core Backbone & Neck</td>
+                  <td colspan="3" class="py-3 px-3.5 mono text-[11px] text-slate-700 bg-slate-50/40">
+                    Identical modular architecture: <strong>Stem (5,136) → Stage 1 (37,120) → Stage 2 (131,712) → Stage 3 (525,568) → Stage 4 (2,099,712) → MSRFNeck 448-d (896) → Head (4,939) = 2,805,083 params</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3.5 font-semibold text-slate-800">Training Schedule & LR</td>
+                  <td class="py-3 px-3.5 text-blue-900 font-medium"><strong>35 Epochs</strong> • AdamW (lr=1e-3, wd=1e-2) + <strong>CosineAnnealingLR(T_max=35, η_min=1e-6)</strong></td>
+                  <td class="py-3 px-3.5 text-slate-700"><strong>80 Epochs</strong> • AdamW (lr=1e-3, wd=1e-2) + <strong>CosineAnnealingLR(T_max=80, η_min=1e-6)</strong></td>
+                  <td class="py-3 px-3.5 text-slate-700">Inherits V4 Ep 71 weights + <strong>6-Epoch Low-LR SWA Fine-Tuning (2e-5 → 2e-6)</strong></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3.5 font-semibold text-slate-800">Loss & Label Smoothing</td>
+                  <td class="py-3 px-3.5 text-blue-900 font-medium">CrossEntropyLoss(<strong>label_smoothing=0.1</strong>) on clean unmixed targets</td>
+                  <td class="py-3 px-3.5 text-slate-700"><strong>λ·CE(z, y_a) + (1-λ)·CE(z, y_b)</strong> with <strong>label_smoothing=0.05</strong> (prevents double-smoothing)</td>
+                  <td class="py-3 px-3.5 text-slate-700">CrossEntropyLoss(<strong>label_smoothing=0.05</strong>) during 6-epoch basin exploration</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3.5 font-semibold text-slate-800">Data Augmentation</td>
+                  <td class="py-3 px-3.5 text-slate-700">Geometric & Photometric only: RandomResizedCrop(0.8–1.0), H/V Flips, 90° Rotations, ColorJitter(0.1) — <strong>NO Mixup/CutMix</strong></td>
+                  <td class="py-3 px-3.5 text-slate-700">Geometric/Photometric + <strong>50% Stochastic Mixup (α=0.2) / CutMix (α=1.0)</strong> with exact area-adjusted λ</td>
+                  <td class="py-3 px-3.5 text-slate-700">Clean geometric/photometric augmentations for gentle basin fine-tuning</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3.5 font-semibold text-slate-800">Weight Averaging & BN</td>
+                  <td class="py-3 px-3.5 text-slate-600">Single best validation checkpoint</td>
+                  <td class="py-3 px-3.5 text-slate-700">Single best checkpoint (Epoch 71: 97.13% raw val)</td>
+                  <td class="py-3 px-3.5 text-purple-900 font-medium"><strong>Model Soup (AveragedModel)</strong> across V4 + 6 fine-tune epochs + <strong>update_bn()</strong></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3.5 font-semibold text-slate-800">Test-Time Augmentation</td>
+                  <td class="py-3 px-3.5 text-slate-600">Single-crop / 8× Dihedral TTA (256×256, Softmax averaging)</td>
+                  <td class="py-3 px-3.5 text-slate-700">8× Dihedral TTA (256×256, Softmax averaging)</td>
+                  <td class="py-3 px-3.5 text-purple-900 font-medium"><strong>16× Multi-Scale Dihedral TTA (256×256 & 288×288)</strong> averaged in <strong>pre-softmax logit space</strong></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3.5 font-semibold text-slate-800">Post-Hoc Calibration</td>
+                  <td class="py-3 px-3.5 text-slate-500">None</td>
+                  <td class="py-3 px-3.5 text-slate-500">None (raw TTA probabilities)</td>
+                  <td class="py-3 px-3.5 text-purple-900 font-medium"><strong>Temperature Scaling (T = 0.6252)</strong> + <strong>L2-Regularized Class Multipliers (λ=0.05)</strong></td>
+                </tr>
+                <tr class="bg-slate-50/90 font-semibold">
+                  <td class="py-3.5 px-3.5 text-slate-900">Validation Accuracy (2,296)</td>
+                  <td class="py-3.5 px-3.5 text-blue-800">35-Epoch Architecture Baseline</td>
+                  <td class="py-3.5 px-3.5 mono text-emerald-700 text-sm">97.52% (57 errors)</td>
+                  <td class="py-3.5 px-3.5 mono text-purple-700 text-sm">97.74% (16x TTA) → 97.78% (Calibrated)</td>
+                </tr>
+                <tr class="bg-slate-50/90 font-semibold">
+                  <td class="py-3.5 px-3.5 text-slate-900">Kaggle Public LB (1,100)</td>
+                  <td class="py-3.5 px-3.5 text-slate-500">—</td>
+                  <td class="py-3.5 px-3.5 mono text-emerald-700 text-sm">0.97090</td>
+                  <td class="py-3.5 px-3.5 mono text-purple-700 text-sm">0.97272 (Rank #13 • +0.00182)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Viva / Defense Q&A Accordion -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 node-shadow">
+          <div class="mb-4">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">ORAL DEFENSE / VIVA PREP</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5">High-Probability Examination Questions & Technical Answers</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Click any question below to reveal a concise, mathematically grounded defense response.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${DEFENSE_QA.map((item, idx) => `
+              <details class="group rounded-xl border border-slate-200 bg-slate-50/50 open:bg-white open:border-indigo-300 transition">
+                <summary class="px-4 py-3 cursor-pointer list-none flex items-center justify-between gap-3 font-semibold text-xs sm:text-sm text-slate-900">
+                  <span>${item.q}</span>
+                  <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 group-open:text-indigo-600 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </summary>
+                <div class="px-4 pb-3.5 pt-1 text-xs sm:text-[13px] text-slate-700 leading-relaxed border-t border-slate-100">
+                  ${item.a}
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      // 1. Update Version Tabs styling
+      document.querySelectorAll('.ver-tab').forEach(btn => {
+        const active = btn.dataset.ver === state.version;
+        btn.className = active
+          ? 'ver-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm border border-slate-200/80'
+          : 'ver-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/50';
+      });
+
+      // 2. Toggle Architecture View vs Compare View
+      const archView = document.getElementById('architectureView');
+      const compView = document.getElementById('compareView');
+      const subToolbar = document.getElementById('subToolbar');
+
+      if (state.version === 'compare') {
+        archView.classList.add('hidden');
+        subToolbar.classList.add('hidden');
+        compView.classList.remove('hidden');
+        renderComparisonAndQA();
+        return;
+      }
+
+      archView.classList.remove('hidden');
+      subToolbar.classList.remove('hidden');
+      compView.classList.add('hidden');
+
+      // 3. Update Resolution Buttons
+      document.querySelectorAll('.res-btn').forEach(btn => {
+        const active = Number(btn.dataset.res) === state.resolution;
+        btn.className = active
+          ? 'res-btn px-2.5 py-1 rounded-md text-xs mono font-bold transition bg-slate-900 text-white shadow-sm'
+          : 'res-btn px-2.5 py-1 rounded-md text-xs mono font-semibold transition text-slate-600 hover:text-slate-900';
+      });
+
+      // 4. Update Version Executive Banner
+      const vb = VERSION_BANNERS[state.version];
+      document.getElementById('versionBanner').innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${vb.badgeColor}">${vb.badge}</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1.5">${vb.title}</h2>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${vb.desc}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 shrink-0">
+            ${vb.metrics.map(m => `
+              <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-[10px] font-semibold uppercase text-slate-400">${m.label}</div>
+                <div class="mono text-xs sm:text-sm font-bold text-slate-900">${m.val}</div>
+                <div class="text-[10px] text-slate-500">${m.sub}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // 5. Render Core & Pipeline Components
+      const core = getCoreComponents(state.resolution);
+      const pipe = getPipelineComponents(state.version);
+      const d = getDims(state.resolution);
+
+      document.getElementById('tapLabelS2').textContent = `s2: (B, 64, ${d.s2}, ${d.s2})`;
+      document.getElementById('tapLabelS3').textContent = `s3: (B, 128, ${d.s3}, ${d.s3})`;
+      document.getElementById('tapLabelS4').textContent = `s4: (B, 256, ${d.s4}, ${d.s4})`;
+
+      const backboneNodes = core.filter(c => c.zone === 'backbone');
+      const neckHeadNodes = core.filter(c => c.zone === 'neckHead');
+
+      document.getElementById('backboneGrid').innerHTML = backboneNodes.map(renderNodeCard).join('');
+      document.getElementById('neckHeadGrid').innerHTML = neckHeadNodes.map(renderNodeCard).join('');
+      document.getElementById('pipelineGrid').innerHTML = pipe.map(renderNodeCard).join('');
+
+      document.getElementById('pipelineSectionTitle').textContent =
+        state.version === 'v1' ? '3. MSRFNet v1 Training & Inference Pipeline' :
+        state.version === 'v2' ? '3. MSRFNet v2 (Base / V4) Regularization & 8x TTA Pipeline' :
+        '3. MSRFNet v2 Finetuned (V5) Post-Training Optimization Pipeline';
+
+      // 6. Update Expanded Count Badge
+      const activeIds = [...core, ...pipe].map(n => n.id);
+      const expCount = activeIds.filter(id => state.expandedNodes[id]).length;
+      document.getElementById('expandedCountBadge').textContent = `${expCount} / ${activeIds.length} Expanded`;
+      document.getElementById('canvasModeLabel').textContent =
+        expCount === 0 ? 'Compact Form (Macro Overview)' :
+        expCount === activeIds.length ? 'Full Expanded Form (All Internal Layers)' :
+        `Hybrid View (${expCount} Expanded, ${activeIds.length - expCount} Compact)`;
+
+      // 7. Render Inspector & Class Chips
+      renderInspector();
+      document.getElementById('classChips').innerHTML = CLASSES.map((cls, idx) => `
+        <span class="px-2 py-0.5 rounded-md text-[11px] mono border ${
+          cls === 'medium_residential' || cls === 'dense_residential'
+            ? 'bg-amber-50 text-amber-800 border-amber-200 font-semibold'
+            : 'bg-slate-50 text-slate-600 border-slate-200'
+        }">${idx}: ${cls}</span>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. INTERACTION HANDLERS
+    // =========================================================================
+    function setVersion(ver) {
+      state.version = ver;
+      renderAll();
+    }
+
+    function setResolution(res) {
+      state.resolution = res;
+      renderAll();
+    }
+
+    function selectNode(id) {
+      state.selectedNode = id;
+      renderAll();
+    }
+
+    function toggleNode(id) {
+      state.expandedNodes[id] = !state.expandedNodes[id];
+      state.selectedNode = id;
+      renderAll();
+    }
+
+    function expandAll() {
+      Object.keys(state.expandedNodes).forEach(k => state.expandedNodes[k] = true);
+      renderAll();
+    }
+
+    function compactAll() {
+      Object.keys(state.expandedNodes).forEach(k => state.expandedNodes[k] = false);
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 435" width="100%" role="img" aria-label="رسم توضيحي لمعمارية ResBlock 1 في Stage 1 بأبعاد 32 قناة و stride يساوي 1">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+    </marker>
+  </defs>
+
+  
+  <text x="235" y="26" text-anchor="middle" fill="currentColor" font-size="15" font-weight="bold">Stage 1 — ResBlock 1 (32 → 32, stride=1)</text>
+
+  
+  <rect x="145" y="44" width="170" height="42" rx="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.4" />
+  <text x="230" y="62" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">Input x</text>
+  <text x="230" y="79" text-anchor="middle" fill="currentColor" font-size="11">(B, 32, H, W)</text>
+
+  
+  <line x1="230" y1="86" x2="230" y2="104" stroke="currentColor" stroke-width="1.5" />
+  <path d="M 230 104 L 145 104 L 145 122" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+  <path d="M 230 104 L 355 104 L 355 292 L 247 292" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <text x="364" y="186" text-anchor="start" fill="currentColor" font-size="12" font-weight="bold">nn.Identity()</text>
+  <text x="364" y="203" text-anchor="start" fill="currentColor" font-size="11">(B, 32, H, W)</text>
+
+  
+  <rect x="35" y="124" width="220" height="58" rx="8" fill="var(--accent, currentColor)" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4" />
+  <text x="145" y="147" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">Conv2d(32 → 32, k=3, s=1, p=1)</text>
+  <text x="145" y="167" text-anchor="middle" fill="currentColor" font-size="11">BatchNorm2d(32) + GELU</text>
+
+  <line x1="145" y1="182" x2="145" y2="202" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="35" y="204" width="220" height="52" rx="8" fill="var(--accent, currentColor)" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4" />
+  <text x="145" y="226" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">Conv2d(32 → 32, k=3, s=1, p=1)</text>
+  <text x="145" y="244" text-anchor="middle" fill="currentColor" font-size="11">BatchNorm2d(32)</text>
+
+  
+  <path d="M 145 256 L 145 292 L 213 292" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <circle cx="230" cy="292" r="15" fill="var(--success, currentColor)" fill-opacity="0.2" stroke="currentColor" stroke-width="1.6" />
+  <text x="230" y="297" text-anchor="middle" fill="currentColor" font-size="16" font-weight="bold">+</text>
+
+  <line x1="230" y1="307" x2="230" y2="325" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="165" y="327" width="130" height="32" rx="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.4" />
+  <text x="230" y="348" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">GELU()</text>
+
+  <line x1="230" y1="359" x2="230" y2="377" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  
+  <rect x="145" y="379" width="170" height="42" rx="7" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.4" />
+  <text x="230" y="397" text-anchor="middle" fill="currentColor" font-size="13" font-weight="bold">Output y</text>
+  <text x="230" y="414" text-anchor="middle" fill="currentColor" font-size="11">(B, 32, H, W)</text>
+</svg>
